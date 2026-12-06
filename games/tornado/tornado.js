@@ -16,6 +16,7 @@ const rgb = a => `rgb(${a.map(v => Math.round(v)).join(',')})`;
 const QS = new URLSearchParams(location.search);
 const TEST_SPEED = +QS.get('speed') || 1;
 const PROF = QS.has('prof');
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;   // iOS „Bewegung reduzieren“
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -526,7 +527,7 @@ function panelDef(id) {
     case 'cow': return { cow: true, sfx: 'モォォォ', kanji: '牛', text: 'Kuh Berta, unfreiwillig im Steigflug.', bg: pop ? '#d4ff3a' : '#cfe3c4' };
     case 'fly': return { fig: { pose: 'fly', ch: rc(), expr: 'scream', rot: -0.5 }, sfx: 'ヒューン', kanji: '飛', text: pick(PEOPLE_LINES), bg: pop ? '#ff9a6b' : '#efe0b5' };
     case 'combo': return { fig: { pose: 'scream', ch: rc(), expr: 'scream' }, sfx: 'ギャー', kanji: '連', text: 'COMBO ×5! Die Nachbarschaft ist sprachlos.', bg: pop ? '#b98cff' : '#e7d3e8' };
-    case 'cling': return { fig: { pose: 'cling', ch: rc(), expr: 'scream', rot: -1.25 }, pole: true, sfx: 'ビュオオ', kanji: '風', text: '„Halt dich fest, Earl!“', bg: pop ? '#7ff0c8' : '#e6ecef' };
+    case 'cling': return { fig: { pose: 'cling', ch: rc(), expr: 'scream', rot: -Math.PI / 2 }, pole: true, sfx: 'ビュオオ', kanji: '風', text: '„Halt dich fest, Earl!“', bg: pop ? '#7ff0c8' : '#e6ecef' };
     case 'rope': return { fig: { pose: 'pose', ch, expr: 'smug' }, sfx: 'シュルル', kanji: '終', text: 'Chuck: „… und tschüss.“', bg: pop ? '#ffd84a' : '#f6d7a7' };
     case 'meh': {
       const t = { blue: 'Chuck: „Schäfchenwolken. Ich bin Meteorologe geworden für DAS?“', cap: 'Chuck: „Der Deckel hält. Ich hol die Grillzange.“',
@@ -563,10 +564,13 @@ function panelSprite(p, pw, ph) {
     HMA.drawCow(c, fcx + Math.sin(p.t * 3) * 6, fcy, ph * 0.26, 'pop', -0.4 + Math.sin(p.t * 4) * 0.15, pop ? null : 'calm');
     c.fillStyle = ink; for (let i = 0; i < 5; i++) { c.fillRect(fcx - ph * 0.7 - i * 10, fcy - 20 + i * 14, ph * 0.35, pop ? 3 : 1); }
   } else if (p.fig) {
+    if (p.pole) { c.fillStyle = ink; for (let i = 0; i < 6; i++) c.fillRect(px + pw * (0.3 + (i % 3) * 0.2), py + ph * (0.2 + i * 0.12), pw * 0.18, 3); }
     if (p.pole) { c.fillStyle = pop ? '#7b2cff' : '#8a6f5c'; c.fillRect(px + pw * 0.08, py - 10, pop ? 12 : 8, ph + 20); c.strokeStyle = ink; c.lineWidth = pop ? 3 : 1; c.strokeRect(px + pw * 0.08, py - 10, pop ? 12 : 8, ph + 20); }
-    const h = p.fig.pose === 'cling' ? ph * 0.9 : p.fig.pose === 'fly' ? ph * 1.1 : ph * 1.6;
-    const fx = p.fig.pose === 'cling' ? px + pw * 0.55 : fcx;
-    const fy = p.fig.pose === 'cling' ? fcy + ph * 0.05 : p.fig.pose === 'fly' ? py + ph * 1.1 : py + ph * 1.75;
+    // „cling“: Figur liegt waagerecht im Wind, Hände am Mast links
+    const cu = Math.min(pw * 0.04, ph * 0.075), poleX = px + pw * 0.08 + 6;
+    const h = p.fig.pose === 'cling' ? HMA.FIG_H * cu : p.fig.pose === 'fly' ? ph * 1.1 : ph * 1.6;
+    const fx = p.fig.pose === 'cling' ? poleX + 10.7 * cu : fcx;
+    const fy = p.fig.pose === 'cling' ? py + ph * 0.42 + 8 * cu : p.fig.pose === 'fly' ? py + ph * 1.1 : py + ph * 1.75;
     HMA.drawFigure(c, { ...p.fig, style: 'pop', x: fx + (p.fig.pose === 'fly' ? Math.sin(p.t * 5) * 6 : 0), y: fy, h, t: p.t, rot: (p.fig.rot || 0) + (p.fig.pose === 'fly' ? Math.sin(p.t * 3) * 0.2 : 0) });
   }
   c.restore();
@@ -609,6 +613,7 @@ function drawPanel(c, p) {
     c.fillStyle = '#d6452b'; c.font = `22px ${T.font}`; c.fillText(p.kanji, 0, 1); c.restore();
   }
   // Text
+  if (!p.text) { c.restore(); return; }
   c.font = bf(Math.round(13 * Z));
   const words = p.text.split(' '), lines = []; let line = '';
   const maxW = pw * 0.6;
@@ -904,9 +909,9 @@ function render() {
   const c = ctx, pop = true;
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.save();
-  const shx = cam.shake ? rand(-1, 1) * cam.shake : 0, shy = cam.shake ? rand(-1, 1) * cam.shake : 0;
+  const shx = cam.shake && !CALM ? rand(-1, 1) * cam.shake : 0, shy = cam.shake && !CALM ? rand(-1, 1) * cam.shake : 0;
   c.translate(W / 2 + shx, H / 2 + shy);
-  if (pop) c.rotate(V.dutch);
+  if (!CALM) c.rotate(V.dutch);
   c.translate(-W / 2, -H / 2);
   c.fillStyle = T.ground; c.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6);
 
@@ -959,7 +964,7 @@ function render() {
   }
   for (const b of bubbles) drawBubble(c, b);
   for (const s of sfxs) drawSfx(c, s);
-  if (S.speedlines > 0) drawSpeedlines(c);
+  if (S.speedlines > 0 && !CALM) drawSpeedlines(c);
   if (S.panel) drawPanel(c, S.panel);
   if (texture) { c.fillStyle = texture; c.fillRect(0, 0, W, H); }
 }
@@ -1359,7 +1364,7 @@ function start() {
   genWorld(); clearTiles();
   $('#setup').classList.add('hidden'); $('#result').classList.add('hidden'); $('#sim').classList.remove('hidden');
   $('#score').textContent = '0'; $('#combo').textContent = '';
-  const efEl = $('#ef'); efEl.textContent = o.kind === 'tornado' ? '?' : '–'; efEl.classList.remove('hot');
+  const efEl = $('#ef'); efEl.textContent = 'EF–'; efEl.classList.remove('hot');
   $('#fast').classList.remove('on');
   resize();
   enterPhase(S.timeline[0].n);
