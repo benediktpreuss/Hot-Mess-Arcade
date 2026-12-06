@@ -6,90 +6,127 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0c0818">
+<meta name="theme-color" content="#0e0f12">
 <meta name="format-detection" content="telephone=no">
 <title>Tornado Creator · Hot Mess Arcade</title>
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../../icons/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/manga.css">
 <style>
   body{overscroll-behavior-y:none}
-  #setup{max-width:600px;margin:0 auto;padding-bottom:calc(var(--safe-b) + 110px)}
-  .lead{margin:8px 20px 0;font:400 15px/1.5 var(--sf);color:var(--label2)}
+  #setup{max-width:600px;margin:0 auto;padding-bottom:calc(var(--safe-b) + 96px);--k1:#7fb3d5;--k2:#e0a040;--k3:#a3b1c2;--k4:var(--hot)}
+  .lead{margin:6px 20px 0;font:400 15px/1.45 var(--sf);color:var(--label2)}
+  .glass{background:rgba(20,22,28,.6);-webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px);color:#fff}
+
+  /* Prognose: Chance + Stärke */
+  .outlook{display:flex;gap:14px;align-items:center;margin:14px 16px 0;padding:12px 14px;border-radius:18px;background:#1c1d22;box-shadow:0 0 0 .5px rgba(255,255,255,.1) inset}
+  .ring{position:relative;flex:none;width:92px;height:92px}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:4.2;stroke-linecap:round}
+  .ring .trk{stroke:rgba(255,255,255,.1)}
+  .ring .val{stroke:var(--hot);stroke-dasharray:0 200;transition:stroke-dasharray .45s var(--spring)}
+  .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .pct b{font:800 24px/1 var(--round);font-variant-numeric:tabular-nums}
+  .pct small{margin-top:3px;font:600 11px/1 var(--sf);color:var(--label2);text-transform:uppercase;letter-spacing:.04em}
+  .efs{flex:1;min-width:0}
+  .efbars{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;align-items:end;height:62px}
+  .efb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+  .efb i{display:block;width:100%;min-height:3px;border-radius:4px;background:rgba(255,255,255,.18);transition:height .45s var(--spring),background .2s}
+  .efb.top i{background:var(--hot)}
+  .efb span{font:600 10px/1 var(--sf);color:var(--label3)}
+  .efb.top span{color:var(--label)}
+  .verdict{margin:8px 0 0;font:600 15px/1.25 var(--sf)}
+  .verdict small{display:block;margin-top:2px;font:400 12px/1.3 var(--sf);color:var(--label2)}
 
   /* Karte */
-  .mapcard{position:relative;margin:18px 16px 0;border-radius:var(--r-card);overflow:hidden;background:#fff27a;
-    box-shadow:0 20px 44px -24px rgba(255,46,136,.6),0 0 0 .5px rgba(255,255,255,.14) inset}
-  #map{display:block;width:100%;touch-action:manipulation;cursor:crosshair}
-  .glass{background:rgba(20,11,36,.58);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#fff}
+  .mapcard{position:relative;margin:12px 16px 0;border-radius:18px;overflow:hidden;background:#ebe6d8;box-shadow:0 0 0 .5px rgba(255,255,255,.14) inset}
+  #map{display:block;width:100%;touch-action:manipulation;cursor:crosshair;--aspect:.82}
   .maptools{position:absolute;top:10px;right:10px}
-  .chipbtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:0;border-radius:999px;font:600 13px/1 var(--sf);cursor:pointer;transition:background .2s,transform .25s var(--spring)}
-  .chipbtn:active{transform:scale(.94)}
+  .chipbtn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:0;border-radius:999px;font:600 13px/1 var(--sf);cursor:pointer}
   .chipbtn i{display:inline-block;width:26px;height:16px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;transition:background .2s}
   .chipbtn i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .25s var(--spring)}
   .chipbtn.on i{background:var(--green)}
   .chipbtn.on i::after{transform:translateX(10px)}
-  .maphint{padding:12px 16px;font:500 15px/1.35 var(--sf);background:#1c1236;transition:background .2s}
-  .maphint.warn{background:rgba(255,46,136,.88)}
+  .maphint{padding:10px 14px;font:500 14px/1.35 var(--sf);background:#1c1d22;transition:background .2s}
+  .maphint.warn{background:#7a2e22}
 
-  /* Segment-Steuerung wie in iOS */
-  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:0 16px;padding:2px;border-radius:10px;background:rgba(118,118,128,.24)}
-  .seg button{min-height:34px;border:0;border-radius:8px;background:transparent;font:600 13px/1 var(--sf);color:var(--label);cursor:pointer;transition:background .2s,transform .25s var(--spring)}
-  .seg button:active{transform:scale(.95)}
-  .seg button.on{background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+  /* Rezepte */
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:12px 16px 0;padding:2px;border-radius:10px;background:rgba(118,118,128,.24)}
+  .seg button{min-height:32px;border:0;border-radius:8px;background:transparent;font:600 13px/1 var(--sf);color:var(--label);cursor:pointer}
+  .seg button.on{background:#636366}
 
-  /* Regler wie in iOS */
-  .slider{padding:12px 16px 14px}
-  .slider label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:400 17px/1.25 var(--sf)}
-  .slider label span small{color:var(--label2);font-size:15px}
-  .slider output{font:600 17px/1 var(--sf);font-variant-numeric:tabular-nums;color:var(--acid);white-space:nowrap}
-  .slider .note{margin:6px 0 0;font:400 13px/1.38 var(--sf);color:var(--label2)}
-  .slider+.slider{border-top:.5px solid var(--sep)}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:8px 0 0;background:transparent;--p:50%;--c:var(--hot)}
+  /* Stellschrauben */
+  .knobs{margin:12px 16px 0;border-radius:18px;background:#1c1d22;overflow:hidden}
+  .knob{padding:11px 16px 12px}
+  .knob+.knob{border-top:.5px solid var(--sep)}
+  .knob label{display:flex;justify-content:space-between;align-items:baseline;font:500 16px/1.2 var(--sf)}
+  .knob output{font:700 16px/1 var(--round);font-variant-numeric:tabular-nums;color:var(--label)}
+  .knob .note{margin:4px 0 0;font:400 12.5px/1.35 var(--sf);color:var(--label2)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:6px 0 0;background:transparent;--p:50%;--c:var(--hot)}
   input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c) 0 var(--p),rgba(120,120,128,.36) var(--p) 100%)}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25),0 .5px 4px rgba(0,0,0,.2)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
   input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(120,120,128,.36)}
   input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--c)}
-  input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff}
 
-  /* Prognose */
-  .vals{display:grid;grid-template-columns:1fr 1fr}
-  .vals div{padding:12px 16px;font:400 13px/1.3 var(--sf);color:var(--label2)}
+  /* Messwerte (aufklappbar) */
+  .more{margin:12px 16px 0;border-radius:18px;background:#1c1d22;overflow:hidden}
+  .more summary{list-style:none;padding:13px 16px;font:500 15px/1.2 var(--sf);color:var(--label2);cursor:pointer;display:flex;justify-content:space-between}
+  .more summary::-webkit-details-marker{display:none}
+  .more summary::after{content:"›";transform:rotate(90deg);transition:transform .2s}
+  .more[open] summary::after{transform:rotate(-90deg)}
+  .vals{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--sep)}
+  .vals div{padding:11px 16px;font:400 12px/1.3 var(--sf);color:var(--label2)}
   .vals div:nth-child(odd){border-right:.5px solid var(--sep)}
   .vals div:nth-child(n+3){border-top:.5px solid var(--sep)}
-  .vals b{display:block;margin-bottom:2px;font:700 22px/1.1 var(--round);font-variant-numeric:tabular-nums;color:var(--label)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-top:.5px solid var(--sep)}
-  .chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px 6px 7px;border-radius:999px;font:600 13px/1 var(--sf)}
-  .chip i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font:800 11px/1 var(--sf);font-style:normal}
-  .chip.ok{background:rgba(48,209,88,.16);color:#7ef0a0}
+  .vals b{display:block;margin-bottom:2px;font:700 19px/1.1 var(--round);color:var(--label)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:11px 16px;border-top:.5px solid var(--sep)}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 7px;border-radius:999px;font:600 12px/1 var(--sf)}
+  .chip i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font:800 10px/1 var(--sf);font-style:normal}
+  .chip.ok{background:rgba(48,209,88,.14);color:#8fe3a6}
   .chip.ok i{background:var(--green);color:#03250f}
   .chip.no{background:var(--surface);color:var(--label3)}
   .chip.no i{background:rgba(255,255,255,.14);color:var(--label2)}
-  .stp{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:.5px solid var(--sep);font:600 13px/1 var(--sf);color:var(--label2)}
-  .stpbar{flex:1;height:8px;border-radius:4px;background:rgba(120,120,128,.3);overflow:hidden}
-  .stpbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--acid),var(--orange),var(--hot));transition:width .35s var(--spring)}
-  .stp b{font:700 17px/1 var(--round);color:var(--label);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
-  .prog{padding:14px 16px;border-top:.5px solid var(--sep);font:700 20px/1.25 var(--sf-d);background:linear-gradient(90deg,var(--acid),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stp{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:.5px solid var(--sep);font:600 13px/1 var(--sf);color:var(--label2)}
+  .stpbar{flex:1;height:6px;border-radius:3px;background:rgba(120,120,128,.3);overflow:hidden}
+  .stpbar i{display:block;height:100%;border-radius:3px;background:var(--hot);transition:width .35s var(--spring)}
+  .stp b{font:700 16px/1 var(--round);color:var(--label);min-width:2.2em;text-align:right}
+  .prog{padding:11px 16px;border-top:.5px solid var(--sep);font:600 15px/1.3 var(--sf)}
+  .explain{margin:0;padding:0 16px 14px;font:400 12px/1.4 var(--sf);color:var(--label2)}
 
-  .cta{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:12px 16px calc(var(--safe-b) + 12px);
-    background:rgba(12,8,24,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
-  .cta .btn{display:flex;width:100%;max-width:568px;margin:0 auto;min-height:54px;font:700 18px/1 var(--sf);border-radius:16px}
+  .cta{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 16px calc(var(--safe-b) + 10px);
+    background:rgba(12,12,16,.75);-webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px);border-top:.5px solid var(--sep)}
+  .cta .btn{display:flex;width:100%;max-width:568px;margin:0 auto;min-height:52px;font:700 18px/1 var(--sf);border-radius:14px}
+
+  /* Mischpult: Prognose oben, darunter alle vier Stellschrauben als senkrechte Regler, dann die Karte */
+  .lay-3 .hdr{display:none}
+  .lay-3 .navbar .ttl{opacity:1}
+  .lay-3 .knobs{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 6px 10px}
+  .lay-3 .knob{padding:0 4px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .lay-3 .knob+.knob{border-top:0;border-left:.5px solid var(--sep)}
+  .lay-3 .knob label{flex-direction:column-reverse;align-items:center;gap:6px;font-size:12px;color:var(--label2)}
+  .lay-3 .knob output{font-size:17px}
+  .lay-3 .knob .note{display:none}
+  .lay-3 .fader{position:relative;width:44px;height:150px;margin-top:6px}
+  .lay-3 .fader input{position:absolute;left:50%;top:50%;width:150px;margin:0;transform:translate(-50%,-50%) rotate(-90deg)}
+  .lay-3 .knobs{order:-1}
+  .lay-3 #map{--aspect:.6}
+  .lay-3{display:flex;flex-direction:column}
+  .lay-3 .navbar{order:-3}
+  .lay-3 .outlook{order:-2}
 
   /* Simulation */
-  #sim{position:fixed;inset:0;background:#fff2b0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #sim{position:fixed;inset:0;background:#e6e1d4;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
   #world{position:absolute;inset:0;display:block}
   .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(var(--safe-t) + 8px) 12px 0;pointer-events:none}
   .cap{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;box-shadow:0 0 0 .5px rgba(255,255,255,.16) inset}
-  .score{font:400 24px/1 var(--display);color:var(--acid);font-variant-numeric:tabular-nums}
+  .score{font:800 22px/1 var(--round);color:#fff;font-variant-numeric:tabular-nums}
   .combo{font:800 12px/1 var(--sf);color:#fff;background:var(--hot);border-radius:999px;padding:5px 8px}
   .combo:empty{display:none}
   .hud-r,.hud-l{display:flex;gap:8px;align-items:center;pointer-events:auto}
-  .ef{font:400 18px/1 var(--display);min-width:44px;justify-content:center}
-  .ef.hot{background:linear-gradient(135deg,#ff5aa3,#b51fff)}
+  .ef{font:800 17px/1 var(--round);min-width:44px;justify-content:center}
+  .ef.hot{background:var(--hot);color:var(--hot-ink)}
   .icon-btn{width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer}
   .icon-btn svg{width:20px;height:20px}
   .icon-btn .off-ic{display:none}
@@ -107,21 +144,21 @@
   /* Ergebnis als iOS-Sheet */
   .overlay{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;animation:fade .3s ease}
   @keyframes fade{from{background:rgba(0,0,0,0)}}
-  .sheet{width:100%;max-width:600px;max-height:calc(100dvh - var(--safe-t) - 18px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    border-radius:22px 22px 0 0;padding:8px 0 calc(var(--safe-b) + 16px);background:rgba(28,20,48,.86);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
+  .sheet{--sheetbg:30,31,36;width:100%;max-width:600px;max-height:calc(100dvh - var(--safe-t) - 18px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    border-radius:22px 22px 0 0;padding:8px 0 calc(var(--safe-b) + 16px);background:rgba(30,31,36,.92);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);
     box-shadow:0 0 0 .5px rgba(255,255,255,.14) inset;animation:sheet .55s var(--spring)}
   @keyframes sheet{from{transform:translateY(100%)}}
   .grabber{width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 12px}
-  .r-head{position:relative;display:flex;gap:14px;align-items:center;margin:0 16px;padding:14px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#5b2bd6,#b02bd6 60%,#ff2e88)}
+  .r-head{position:relative;display:flex;gap:14px;align-items:center;margin:0 16px;padding:14px;border-radius:20px;overflow:hidden;background:#2a2d34;box-shadow:0 0 0 .5px rgba(255,255,255,.12) inset}
   #rPortrait{flex:none;width:92px;height:118px;border-radius:14px;box-shadow:0 0 0 .5px rgba(255,255,255,.3) inset}
-  .r-head h2{margin:0;font:400 22px/1.12 var(--display);color:#fff;text-shadow:2px 2px 0 var(--ink)}
+  .r-head h2{margin:0;font:800 21px/1.15 var(--sf-d);color:#fff}
   .r-head .sub{margin:6px 0 0;font:400 14px/1.4 var(--sf);color:rgba(255,255,255,.86)}
   .r-sfx{position:absolute;right:-6px;bottom:-12px;font:400 56px/1 var(--display);color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.25);pointer-events:none}
   .r-score{display:flex;align-items:center;justify-content:space-between;margin:12px 16px 0;padding:14px 16px;border-radius:var(--r-group);background:var(--surface)}
   .r-score span{font:400 13px/1 var(--sf);color:var(--label2);text-transform:uppercase;letter-spacing:.02em}
-  .r-score b{display:block;margin-top:4px;font:400 34px/1 var(--display);color:var(--acid);font-variant-numeric:tabular-nums}
+  .r-score b{display:block;margin-top:4px;font:800 34px/1 var(--round);color:#fff;font-variant-numeric:tabular-nums}
   .r-score small{font:600 13px/1 var(--sf);color:var(--label2);padding:7px 11px;border-radius:999px;background:var(--surface)}
-  .r-score small.new{background:var(--acid);color:var(--ink)}
+  .r-score small.new{background:var(--hot);color:var(--hot-ink)}
   .r-stats{list-style:none;margin:0 16px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .r-stats li{display:flex;flex-direction:column-reverse;gap:3px;padding:11px 12px;border-radius:14px;background:var(--surface);font:400 12px/1.2 var(--sf);color:var(--label2)}
   .r-stats li b{font:700 22px/1 var(--round);font-variant-numeric:tabular-nums;color:var(--label)}
@@ -139,24 +176,37 @@
   .r-tip{background:rgba(48,209,88,.14)}
   .r-tip h4{color:#7ef0a0}
   .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border:0;border-radius:14px;background:#3a3254;color:var(--label);font:600 13px/1 var(--sf);cursor:pointer;transition:transform .25s var(--spring),opacity .2s}
+  .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border:0;border-radius:14px;background:#3a3b42;color:var(--label);font:600 13px/1 var(--sf);cursor:pointer;transition:transform .25s var(--spring),opacity .2s}
   .act:active{transform:scale(.95);opacity:.85}
-  .act svg{width:22px;height:22px;color:var(--hot)}
+  .act svg{width:22px;height:22px;color:var(--label)}
   .r-btns{position:sticky;bottom:calc(-1 * var(--safe-b) - 16px);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0;padding:12px 16px calc(var(--safe-b) + 16px);
-    background:linear-gradient(rgba(30,22,52,0),rgb(30,22,52) 18px);}
+    background:linear-gradient(rgba(30,31,36,0),rgb(30,31,36) 18px);}
   .r-btns .btn-hot{grid-column:1/-1;min-height:54px;font-size:18px;font-weight:700;border-radius:16px}
 </style>
 </head>
 <body>
 
-<section id="setup">
+<section id="setup" class="lay-3">
   <nav class="navbar" id="nav">
     <a class="navback" href="../../"><svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Arcade</a>
     <span class="ttl">Tornado Creator</span><span></span>
   </nav>
-  <p class="eyebrow">Spiel 01 · Simulation</p>
-  <h1 class="largetitle">Tornado Creator</h1>
-  <p class="lead">Du bist das Wetter. Stell die Zutaten ein, tippe auf die Karte und starte. Danach hast du nichts mehr zu sagen, ab da macht die Physik den Rest.</p>
+  <header class="hdr">
+    <p class="eyebrow">Spiel 01 · Simulation</p>
+    <h1 class="largetitle">Tornado Creator</h1>
+    
+  </header>
+
+  <div class="outlook" id="outlook" aria-live="polite">
+    <div class="ring">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19"/><circle class="val" id="oddsRing" cx="22" cy="22" r="19"/></svg>
+      <div class="pct"><b id="oddsPct">0 %</b><small>Tornado</small></div>
+    </div>
+    <div class="efs">
+      <div class="efbars" id="efBars"></div>
+      <p class="verdict" id="verdict">–</p>
+    </div>
+  </div>
 
   <div class="mapcard">
     <canvas id="map" aria-label="Karte: Rocky Mountains, Great Plains und Golf von Mexiko"></canvas>
@@ -164,7 +214,6 @@
     <div class="maphint" id="maphint">Tippe auf die Karte: Hier soll's losgehen.</div>
   </div>
 
-  <h3 class="group-h">Schnellstart</h3>
   <div class="seg" id="presets" role="group" aria-label="Wetter-Rezepte">
     <button data-preset="classic">Klassiker</button>
     <button data-preset="monster">Monster</button>
@@ -172,32 +221,31 @@
     <button data-preset="random">Zufall</button>
   </div>
 
-  <h3 class="group-h">Zutaten</h3>
-  <div class="group">
-    <div class="slider">
-      <label for="s-td"><span>Golf-Feuchte <small>Taupunkt</small></span><output id="o-td"></output></label>
-      <input type="range" id="s-td" min="8" max="24" step="1" value="19" style="--c:#25e0ff">
-      <p class="note">Taupunkt: Ab dieser Temperatur bildet feuchte Luft Tröpfchen. Je höher, desto schwüler. Schwüle ist der Treibstoff fürs Gewitter.</p>
+  <div class="knobs" id="knobs">
+    <div class="knob">
+      <label for="s-td"><span class="kn">Feuchte</span><output id="o-td"></output></label>
+      <div class="fader"><input type="range" id="s-td" min="8" max="24" step="1" value="19" style="--c:var(--k1)"></div>
+      <p class="note">Taupunkt der Golfluft. Mehr Feuchte = mehr Treibstoff fürs Gewitter.</p>
     </div>
-    <div class="slider">
-      <label for="s-t"><span>Sonne <small>Bodentemperatur</small></span><output id="o-t"></output></label>
-      <input type="range" id="s-t" min="18" max="36" step="1" value="29" style="--c:#ff9f0a">
-      <p class="note">Die Sonne heizt die Luft am Boden auf, die warmen Luftpakete steigen nach oben.</p>
+    <div class="knob">
+      <label for="s-t"><span class="kn">Sonne</span><output id="o-t"></output></label>
+      <div class="fader"><input type="range" id="s-t" min="18" max="36" step="1" value="29" style="--c:var(--k2)"></div>
+      <p class="note">Bodentemperatur. Warme Luft steigt auf.</p>
     </div>
-    <div class="slider">
-      <label for="s-c"><span>Höhenkälte <small>in 5,5 km</small></span><output id="o-c"></output></label>
-      <input type="range" id="s-c" min="4" max="22" step="1" value="13" style="--c:#8b5cff">
-      <p class="note">Ein kalter Höhentrog kommt über die Rockies. Unten warm, oben kalt: Dann steigt die Luft immer schneller auf.</p>
+    <div class="knob">
+      <label for="s-c"><span class="kn">Höhenkälte</span><output id="o-c"></output></label>
+      <div class="fader"><input type="range" id="s-c" min="4" max="22" step="1" value="13" style="--c:var(--k3)"></div>
+      <p class="note">Temperatur in 5,5 km. Unten warm, oben kalt = Luft schießt nach oben.</p>
     </div>
-    <div class="slider">
-      <label for="s-s"><span>Windscherung <small>Jetstream</small></span><output id="o-s"></output></label>
-      <input type="range" id="s-s" min="0" max="35" step="1" value="20" style="--c:#ff2e88">
-      <p class="note">Windunterschied zwischen Boden und 6 km Höhe. Der Wind ändert mit der Höhe Richtung und Tempo, daraus entsteht die Drehung.</p>
+    <div class="knob">
+      <label for="s-s"><span class="kn">Scherung</span><output id="o-s"></output></label>
+      <div class="fader"><input type="range" id="s-s" min="0" max="35" step="1" value="20" style="--c:var(--k4)"></div>
+      <p class="note">Windunterschied zwischen Boden und 6 km. Daraus entsteht die Drehung.</p>
     </div>
   </div>
 
-  <h3 class="group-h" id="r-loc">Prognose am Startpunkt</h3>
-  <div class="group" id="readout">
+  <details class="more">
+    <summary>Messwerte am Startpunkt</summary>
     <div class="vals">
       <div><b id="v-cape">–</b>CAPE in J/kg (Aufstiegsenergie)</div>
       <div><b id="v-lcl">–</b>Wolkenbasis in m</div>
@@ -207,8 +255,8 @@
     <div class="chips" id="chips"></div>
     <div class="stp"><span>STP</span><div class="stpbar"><i id="stpbar"></i></div><b id="v-stp">0</b></div>
     <div class="prog" id="prog">–</div>
-  </div>
-  <p class="group-f">STP (Significant Tornado Parameter) fasst alle Zutaten in einer Zahl zusammen. Ab etwa 1 wird es ernst. So rechnen auch echte Vorhersager, nur mit mehr Kaffee. Ein bisschen Zufall bleibt immer.</p>
+    <p class="explain">STP (Significant Tornado Parameter) fasst alle Zutaten in einer Zahl zusammen. Ab etwa 1 wird es ernst. Die Chance oben wird aus 400 simulierten Durchläufen berechnet.</p>
+  </details>
 
   <div class="cta"><button class="btn btn-hot" id="go">Wetter starten</button></div>
 </section>
@@ -227,7 +275,7 @@
     </div>
   </div>
   <div class="row2"><span class="phase glass" id="phase"></span><button class="fast glass" id="fast">Schneller ››</button></div>
-  <div class="caption glass" id="caption"><b>KANAL 6</b><span id="captionText"></span></div>
+  <div class="caption glass" id="caption"><b>LIVE</b><span id="captionText"></span></div>
 </section>
 
 <div class="overlay hidden" id="result">
@@ -236,7 +284,7 @@
     <div class="r-head">
       <canvas id="rPortrait" aria-hidden="true"></canvas>
       <div><h2 id="rTitle"></h2><p class="sub" id="rSub"></p></div>
-      <div class="r-sfx" id="rSfx">ドーン</div>
+      <div class="r-sfx" id="rSfx"></div>
     </div>
     <div class="r-score"><div><span>Punkte</span><b id="rScore">0</b></div><small id="rBest"></small></div>
     <h3 class="group-h" style="margin-top:22px">Bilanz</h3>

@@ -1,6 +1,5 @@
-/* Hot Mess Arcade – Stil-System „Pop-Drama“ und Figuren-Renderer
- * Hommage an den Farb- und Posen-Stil von Hirohiko Araki:
- * Fantasiefarben, lange Körper, kantige Gesichter, Schatten in Komplementärfarben, Schraffur, ゴゴゴ.
+/* Hot Mess Arcade – Stil-System und Figuren-Renderer
+ * Ruhige, gedeckte Farbstile mit detaillierter Tuschezeichnung (Schraffur, Linienhierarchie).
  * Alle Figuren sind eigene Erfindungen und werden komplett im Code gezeichnet.
  */
 (function () {
@@ -12,32 +11,66 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, '0')).join(''); };
-// Araki-Prinzip: Schatten sind nicht grau, sondern farbig (hier Violett), Lichter warm.
-const shade = c => mix(c, '#3b1278', 0.5);
+
+/* ---------- Farbstile (gedeckt) ---------- */
+const NATURAL = {
+  skin: ['#f0d6c0', '#e2bfa2', '#c99a78', '#a8774f', '#7a5236', '#f3dcc8'],
+  hair: ['#2b2420', '#5a3c28', '#a07040', '#d8c08a', '#8a8a8a', '#3d2b22'],
+  iris: ['#4a6a8a', '#5a4030', '#3f6b5a', '#6b5a40'],
+  lips: ['#b06a60', '#9a5850', '#a86e64'],
+  cow: { body: '#f6f1e8', spot: '#2a2430', nose: '#eab0b4', horn: '#e8dcc0' }
+};
+const THEMES = {
+  karte: { name: 'Wetterkarte', accent: '#f0a020', accentInk: '#1b1f24', ink: '#1f252c', shadeTo: '#27303a',
+    sliders: ['#7fb3d5', '#f0a020', '#a3b1c2', '#e0603a'],
+    cloth: ['#5b7088', '#8a5a4a', '#6b7a5a', '#c9c2b0', '#3f4b5c', '#a0703a', '#e6e2d8'], pants: ['#2f3a48', '#4a4540', '#5a6470', '#3b3b3b'],
+    panel: ['#dfe5ea', '#ebe4d8', '#e3e9de', '#e9dfda'],
+    world: { ground: '#dde0d9', fields: ['#c7d1bd', '#d3d6c2', '#bcc8b6', '#d8d9c9', '#c0c9b6', '#cfcdb9'], house: ['#e8eae6', '#d4dadd', '#e2ddd2', '#d9d6cf'],
+      roof: ['#4e5a66', '#5f6b74', '#6a5f58', '#3f4650'], tree: '#7a957a', barn: '#9a4a40', sign: '#3f5f52', car: ['#b04a3a', '#5a6f88', '#d0c8b0', '#3f4650', '#e6e6e6', '#8a8f94'],
+      trailer: ['#eef0ee', '#e0e5e8', '#ebe5d8'], stripe: ['#4b5b7a', '#9a4a40', '#3f6b5a'], cloudLight: '#f3f5f7', cloudDark: '#56626e', rain: '130,150,170',
+      bolt: '#fff6d0', funnel: ['#d9dfe4', '#a7b2bc', '#66727e', '#323a44'], dust: ['#ddd4c6', '#8f8270'], night: '20,26,34', ink: '#1f252c', trampRim: '#5a6f88' },
+    wa: { glass: '#a9bccb', trunk: '#6a5a4c', hedge: '#6f8a64', road: '#5b626b', chimney: '#8a5a4a' }, iconDesat: 0.72, iconTint: '#3b4a5a' },
+  tusche: { name: 'Tusche', accent: '#d2452e', accentInk: '#fff', ink: '#1d1a18', shadeTo: '#2b2622',
+    sliders: ['#a59c90', '#d2452e', '#7d766d', '#4a443e'],
+    cloth: ['#d8d0c2', '#6a645e', '#3f3a36', '#a89f92', '#8a4a3e', '#efe9dc'], pants: ['#2e2a27', '#4a4540', '#6a645e'],
+    panel: ['#efe9dc', '#e9e2d3', '#ece6da', '#e6dfd0'],
+    world: { ground: '#e7e1d3', fields: ['#d8d1c2', '#cec7b6', '#c4bdad', '#dcd5c5', '#bfb8a7', '#d2cab8'], house: ['#ece6d8', '#ddd6c6', '#e3dccb'],
+      roof: ['#5a5550', '#45413d', '#6a645e'], tree: '#8c8676', barn: '#8f5246', sign: '#4a4540', car: ['#b4473a', '#5a5550', '#d6cfc0', '#3a3632', '#efe9dc'],
+      trailer: ['#efe9dc', '#e3dccb', '#d8d1c2'], stripe: ['#5a5550', '#b4473a'], cloudLight: '#f4f1ea', cloudDark: '#4b4642', rain: '110,105,100',
+      bolt: '#fffaf0', funnel: ['#e0dad0', '#b0a99f', '#716b63', '#3a3632'], dust: ['#d9d1c3', '#8a8070'], night: '28,24,22', ink: '#1d1a18', trampRim: '#5a5550' },
+    wa: { glass: '#c9c3b8', trunk: '#5a524a', hedge: '#77726a', road: '#55514d', chimney: '#6a645e' }, iconDesat: 0.92, iconTint: '#3a3632' },
+  gouache: { name: 'Gouache', accent: '#c8553d', accentInk: '#fff', ink: '#2a221e', shadeTo: '#3a2c2a',
+    sliders: ['#6f9bb0', '#d79a3a', '#8a8fa0', '#c8553d'],
+    cloth: ['#a84b3a', '#4e6a82', '#d6c49a', '#6f7a52', '#e8e0cf', '#5c5048'], pants: ['#3a3631', '#4e5a66', '#5c5048'],
+    panel: ['#efe4d0', '#e9dcc8', '#e4e2cf', '#eedccf'],
+    world: { ground: '#e3d7ba', fields: ['#b9b98a', '#cbbd8a', '#a9b283', '#d4c69a', '#a0aa7c', '#c3a87e'], house: ['#ecd9b9', '#dccbaf', '#e5cfbe', '#d2d3c3'],
+      roof: ['#7a4b3a', '#5c5048', '#6d5a46', '#4e4a44'], tree: '#6f8a55', barn: '#a84b3a', sign: '#3f6b4a', car: ['#a84b3a', '#4e6a82', '#d6c49a', '#5c5048', '#e8e2d6'],
+      trailer: ['#f0e8d8', '#e6ddc8', '#e8e2d0'], stripe: ['#4e6a82', '#a84b3a', '#6f7a52'], cloudLight: '#f5f0e8', cloudDark: '#5f5862', rain: '120,130,150',
+      bolt: '#fff6d8', funnel: ['#ddd3c9', '#ada196', '#6e655f', '#3b3431'], dust: ['#e3d3b8', '#9a7f60'], night: '34,26,22', ink: '#2a221e', trampRim: '#4e6a82' },
+    wa: { glass: '#a9bfc6', trunk: '#6b5040', hedge: '#5f7a4c', road: '#635a52', chimney: '#8a4f3e' }, iconDesat: 0.85, iconTint: '#6a5040' }
+};
+let themeName = 'gouache';
+try { const q = new URLSearchParams(location.search).get('pal'); if (q && THEMES[q]) themeName = q; } catch (e) {}
+const THEME = THEMES[themeName];
+// Oberfläche an den Stil anpassen
+{ const r = document.documentElement.style; r.setProperty('--hot', THEME.accent); r.setProperty('--hot-ink', THEME.accentInk); r.setProperty('--acid', '#ffffff'); }
+const shade = c => mix(c, THEME.shadeTo, 0.45);
 const light = c => mix(c, '#ffffff', 0.35);
 
 /* ---------- Palette ---------- */
-const INK = '#140b24';
+const INK = THEME.ink;
 const PAL = { pop: {
-  ink: INK, fontDisplay: '"Dela Gothic One","Hiragino Sans",Impact,sans-serif',
-  skin: ['#b98cff', '#7ff0c8', '#ffb3d9', '#ffd84a', '#ff9a6b', '#9fd8ff'],
-  hair: ['#ff2e88', '#25e0ff', '#1d0f3a', '#d4ff3a', '#8b5cff', '#ff7a1a'],
-  cloth: ['#ff2e88', '#25e0ff', '#d4ff3a', '#8b5cff', '#ff7a1a', '#ffffff'],
-  pants: ['#2a1650', '#8b5cff', '#25e0ff', '#ff2e88', '#1d0f3a'],
-  iris: ['#25e0ff', '#d4ff3a', '#ff2e88', '#ffd84a'],
-  lips: ['#ff2e88', '#8b5cff', '#1d0f3a', '#ff7a1a'],
-  cow: { body: '#f6f1e8', spot: '#2a2430', nose: '#f2a6b4', horn: '#efe0b5' },
-  hot: '#ff2e88', acid: '#d4ff3a', cyan: '#25e0ff', purple: '#8b5cff', orange: '#ff7a1a', paper: '#fff6c9', night: '#0c0818'
+  ink: INK, fontDisplay: '-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif',
+  skin: NATURAL.skin, hair: NATURAL.hair, cloth: THEME.cloth, pants: THEME.pants, iris: NATURAL.iris, lips: NATURAL.lips, cow: NATURAL.cow,
+  hot: THEME.accent, acid: THEME.accent, cyan: THEME.sliders[0], purple: THEME.sliders[2], orange: THEME.sliders[1], paper: '#f3efe6', night: '#0c0818'
 } };
 const P0 = PAL.pop;
-
-const CHUCK = { pop: { skin: '#ffd84a', hair: '#ff2e88', hairStyle: 'pomp', shirt: '#8b5cff', pants: '#2a1650', tie: '#d4ff3a', iris: '#25e0ff',
-  lips: '#ff2e88', accent: '#25e0ff', suit: true, motif: 'bolt' } };
+const CHUCK = { pop: { skin: NATURAL.skin[1], hair: NATURAL.hair[0], hairStyle: 'wave', shirt: THEME.cloth[0], pants: THEME.pants[0], tie: null, iris: NATURAL.iris[0], lips: NATURAL.lips[0], accent: THEME.cloth[3] } };
 function randomChar() {
   const shirt = pick(P0.cloth);
-  return { skin: pick(P0.skin), hair: pick(P0.hair), hairStyle: pick(['spike', 'curl', 'bun', 'spike', 'pomp', 'wave']),
+  return { skin: pick(P0.skin), hair: pick(P0.hair), hairStyle: pick(['curl', 'bun', 'wave', 'bowl', 'wave', 'spike']),
     shirt, pants: pick(P0.pants), iris: pick(P0.iris), lips: pick(P0.lips), accent: pick(P0.cloth.filter(c => c !== shirt)),
-    tie: null, motif: pick(['heart', 'zip', 'dots', null]) };
+    tie: null, motif: pick(['zip', null, null]) };
 }
 
 /* ---------- Posen ----------
@@ -387,18 +420,7 @@ function pattern(ctx) {
   }
   return ctx.createPattern(patCanvas, 'repeat');
 }
-// ゴゴゴ-Schriftzug (Bedrohungs-Lautmalerei)
-function menace(c, x, y, size, t, col) {
-  c.save(); c.font = `${size}px ${P0.fontDisplay}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  for (let i = 0; i < 3; i++) {
-    const yy = y + i * size * 1.05, xx = x + Math.sin(t * 3 + i * 1.7) * size * 0.06 + (i % 2) * size * 0.35;
-    c.save(); c.translate(xx, yy); c.rotate(-0.12 + i * 0.05);
-    c.lineWidth = size * 0.22; c.strokeStyle = INK; c.strokeText('ゴ', 0, 0);
-    c.fillStyle = col || P0.acid; c.fillText('ゴ', 0, 0);
-    c.restore();
-  }
-  c.restore();
-}
+function menace() {}
 
 /* ---------- Spiel-Icons (für Startseite und App-Icon) ---------- */
 function burst(c, cx, cy, R, n, a, b, rot = 0) {
@@ -482,6 +504,17 @@ const ICONS = {
     drawFigure(c, { pose: 'fly', x: s * 0.5, y: s * 0.93, h: s * 0.3, ch: { ...CHUCK.pop, suit: false, tie: null }, expr: 'scream' });
   } }
 };
+// Farben der Icons dämpfen (Pixel einmalig umrechnen)
+function desaturate(c, amt, tint) {
+  try {
+    const cv = c.canvas, im = c.getImageData(0, 0, cv.width, cv.height), d = im.data, T = hex(tint);
+    for (let i = 0; i < d.length; i += 4) {
+      const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      for (let k = 0; k < 3; k++) { const g = l * 0.85 + T[k] * 0.15; d[i + k] = d[i + k] + (g - d[i + k]) * amt; }
+    }
+    c.putImageData(im, 0, 0);
+  } catch (e) {}
+}
 function drawIcon(c, id, s, t = 0, opts = {}) {
   const ic = ICONS[id]; if (!ic) return;
   c.save(); c.beginPath(); c.rect(0, 0, s, s); c.clip();
@@ -493,9 +526,11 @@ function drawIcon(c, id, s, t = 0, opts = {}) {
   ic.draw(c, s, t);
   if (opts.locked) { c.fillStyle = 'rgba(12,8,24,.25)'; c.fillRect(0, 0, s, s); }
   c.restore();
+  desaturate(c, THEME.iconDesat, THEME.iconTint);
 }
 
 window.HMA = {
+  THEME, THEMES, themeName, desaturate,
   style: STYLE, setStyle() {}, onStyle() {},
   PAL, CHUCK, POSES, FIG_H, INK, randomChar, drawFigure, drawCow, pattern, hatchRect, capsule, fillStroke, cel, shade, light, mix,
   menace, burst, drawIcon, ICONS,

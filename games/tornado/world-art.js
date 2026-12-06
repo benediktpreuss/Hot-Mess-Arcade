@@ -5,10 +5,10 @@
  */
 (function () {
 'use strict';
-const INK = '#1a1426';
+const INK = HMA.THEME.ink, WC = HMA.THEME.wa;
 const hexA = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const A = hexA(a), B = hexA(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-const dark = (c, t = 0.35) => mix(c, '#2a1d3a', t);
+const dark = (c, t = 0.35) => mix(c, HMA.THEME.shadeTo, t);
 const lite = (c, t = 0.35) => mix(c, '#fffaf0', t);
 function rng(seed) { let a = (seed * 2654435761) >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hatch(c, x0, y0, x1, y1, sp, ang, col, lw) { HMA.hatchRect(c, x0, y0, x1, y1, sp, ang, col, lw); }
@@ -40,7 +40,7 @@ function house(c, s, o, Z) {
   // Fenster
   for (const wx of [-9.5, 5]) {
     const x = wx * s, y = -10.5 * s, ww = 5.5 * s, wh = 5 * s;
-    c.fillStyle = '#9fbfd0'; c.fillRect(x, y, ww, wh);
+    c.fillStyle = WC.glass; c.fillRect(x, y, ww, wh);
     c.save(); c.beginPath(); c.rect(x, y, ww, wh); c.clip(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = L.fine * 1.4;
     c.beginPath(); c.moveTo(x + ww * 0.15, y + wh); c.lineTo(x + ww * 0.75, y); c.moveTo(x + ww * 0.45, y + wh); c.lineTo(x + ww, y + wh * 0.2); c.stroke();
     c.fillStyle = 'rgba(40,28,60,.25)'; c.fillRect(x, y, ww, wh * 0.3); c.restore();
@@ -62,7 +62,7 @@ function house(c, s, o, Z) {
   const e0 = [-w / 2 - ov, -h + 0.6 * s], e1 = [w / 2 + ov, -h + 0.6 * s], r0 = [-w / 2 - ov + 1 * s, -h - rid], r1 = [w / 2 + ov - 1 * s, -h - rid];
   poly(c, [r0, r1, [r1[0] - 0.8 * s, r1[1] - back], [r0[0] + 0.8 * s, r0[1] - back]]); c.fillStyle = dark(o.roof, 0.3); c.fill(); c.lineWidth = L.mid; c.strokeStyle = INK; c.stroke();
   const chx = (R() < 0.5 ? -1 : 1) * 7 * s;
-  c.fillStyle = '#a8584a'; c.fillRect(chx - 1.6 * s, -h - rid - back - 3.5 * s, 3.2 * s, 6 * s);
+  c.fillStyle = WC.chimney; c.fillRect(chx - 1.6 * s, -h - rid - back - 3.5 * s, 3.2 * s, 6 * s);
   c.strokeStyle = 'rgba(26,20,38,.4)'; c.lineWidth = L.fine; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(chx - 1.6 * s, -h - rid - back - 3.5 * s + k * 1.5 * s); c.lineTo(chx + 1.6 * s, -h - rid - back - 3.5 * s + k * 1.5 * s); c.stroke(); }
   c.strokeStyle = INK; c.lineWidth = L.mid; c.strokeRect(chx - 1.6 * s, -h - rid - back - 3.5 * s, 3.2 * s, 6 * s);
   const roofPath = () => poly(c, [e0, e1, r1, r0]);
@@ -151,7 +151,7 @@ function trailer(c, s, o, Z) {
   c.fillStyle = o.col; c.fillRect(-w / 2, y0, w, h);
   c.strokeStyle = 'rgba(26,20,38,.22)'; c.lineWidth = L.fine; c.beginPath(); for (let x = -w / 2 + 1.2 * s; x < w / 2; x += 1.2 * s) { c.moveTo(x, y0); c.lineTo(x, y0 + h); } c.stroke();
   c.fillStyle = o.stripe; c.fillRect(-w / 2, y0 + h * 0.55, w, 1.6 * s);
-  for (const wx of [-13, 4, 9.5]) { c.fillStyle = '#9fbfd0'; c.fillRect(wx * s, y0 + 1.8 * s, 4.5 * s, 3.5 * s); c.strokeStyle = '#fffaf0'; c.lineWidth = L.mid; c.strokeRect(wx * s, y0 + 1.8 * s, 4.5 * s, 3.5 * s);
+  for (const wx of [-13, 4, 9.5]) { c.fillStyle = WC.glass; c.fillRect(wx * s, y0 + 1.8 * s, 4.5 * s, 3.5 * s); c.strokeStyle = '#fffaf0'; c.lineWidth = L.mid; c.strokeRect(wx * s, y0 + 1.8 * s, 4.5 * s, 3.5 * s);
     c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = L.fine; c.beginPath(); c.moveTo(wx * s + 1 * s, y0 + 5.3 * s); c.lineTo(wx * s + 3.5 * s, y0 + 1.8 * s); c.stroke(); }
   c.fillStyle = '#7a6a5a'; c.fillRect(-5 * s, y0 + 1.6 * s, 4 * s, h - 1.6 * s); c.strokeStyle = INK; c.lineWidth = L.fine; c.strokeRect(-5 * s, y0 + 1.6 * s, 4 * s, h - 1.6 * s);
   c.lineWidth = L.out; c.beginPath(); c.roundRect ? c.roundRect(-w / 2, y0, w, h, 1.5 * s) : c.rect(-w / 2, y0, w, h); c.stroke();
@@ -167,7 +167,7 @@ function tree(c, s, o, Z, base, zapped) {
   lobes.sort((a, b) => a[1] - b[1]);
   castShadow(c, [[-3 * s, 0], [16 * s, 3 * s], [20 * s, 7 * s], [4 * s, 6 * s], [-4 * s, 2 * s]], Z);
   // Stamm
-  c.fillStyle = '#6b5040'; poly(c, [[-1.8 * s, 0], [-1.2 * s, -12 * s], [1.2 * s, -12 * s], [1.8 * s, 0]]); c.fill();
+  c.fillStyle = WC.trunk; poly(c, [[-1.8 * s, 0], [-1.2 * s, -12 * s], [1.2 * s, -12 * s], [1.8 * s, 0]]); c.fill();
   c.strokeStyle = 'rgba(26,20,38,.5)'; c.lineWidth = L.fine; c.beginPath(); c.moveTo(-0.3 * s, -1 * s); c.lineTo(-0.5 * s, -9 * s); c.moveTo(0.8 * s, -2 * s); c.lineTo(0.6 * s, -7 * s); c.stroke();
   c.strokeStyle = INK; c.lineWidth = L.mid; poly(c, [[-1.8 * s, 0], [-1.2 * s, -12 * s], [1.2 * s, -12 * s], [1.8 * s, 0]]); c.stroke();
   const col = zapped ? '#2a2430' : base;
@@ -218,7 +218,7 @@ function field(c, f, x0, y0, w, h, Z) {
   // Rand: Hecke oder Zaun
   const edge = R();
   if (edge < 0.35) {
-    c.fillStyle = '#5b8a4a'; c.strokeStyle = INK; c.lineWidth = 0.7 * Z;
+    c.fillStyle = WC.hedge; c.strokeStyle = INK; c.lineWidth = 0.7 * Z;
     for (let x = x0; x < x0 + w; x += 4 * Z) { c.beginPath(); c.arc(x, y0, 2.4 * Z + R() * Z, Math.PI, 0); c.fill(); c.stroke(); }
   } else if (edge < 0.6 || f.fence) {
     c.strokeStyle = 'rgba(60,44,30,.8)'; c.lineWidth = 0.6 * Z;
@@ -232,7 +232,7 @@ function road(c, ax, ay, bx, by, Z, R) {
   c.lineCap = 'butt';
   c.strokeStyle = '#d8ccb0'; c.lineWidth = 13 * Z; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
   c.strokeStyle = INK; c.lineWidth = 10 * Z; c.stroke();
-  c.strokeStyle = '#5d5866'; c.lineWidth = 8.6 * Z; c.stroke();
+  c.strokeStyle = WC.road; c.lineWidth = 8.6 * Z; c.stroke();
   c.strokeStyle = 'rgba(255,248,230,.75)'; c.lineWidth = 0.7 * Z; c.setLineDash([]);
   const len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len;
   for (const o of [-3.4, 3.4]) { c.beginPath(); c.moveTo(ax + nx * o * Z, ay + ny * o * Z); c.lineTo(bx + nx * o * Z, by + ny * o * Z); c.stroke(); }

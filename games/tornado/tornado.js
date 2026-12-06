@@ -45,6 +45,16 @@ const THEMES = {
   }
 };
 let T = THEMES.pop;
+// gewählten, gedeckten Farbstil übernehmen
+{ const H = HMA.THEME, A = H.accent;
+  Object.assign(T, H.world, {
+    lw: 1.6, popupFill: A, popupStroke: H.ink, sfxFill: A, sfxStroke: H.ink, tramp: '#2e2a28',
+    font: '-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif',
+    bodyFont: '700 {s}px -apple-system,BlinkMacSystemFont,sans-serif', flash: '255,252,240',
+    tint: { cumulus: '#ffffff', collapse: '#ffffff', storm: '#e9eaec', supercell: '#e2e4e7', hail: '#dfe5ea', wall: '#dcdfe3', tornado: '#e0e1e4', rope: '#efe9e0', clear: '#ffffff' },
+    map: { land: '#ebe6d8', dot: 'rgba(40,40,40,.10)', sea: '#a9c0cc', coastLW: 2.2, mtn: '#9a9c9e', snow: '#f6f6f4', dry: '#c4905e', dryline: '#b0683a',
+      moist: '#5f9a7a', cold: '#c9d6e2', jet: A, sun: '#e0a040', risk: '200,60,40', tag: '#ffffff', arrowLW: 4, tagLW: 1.5, gulfTag: '#4e6a82' } });
+}
 const bf = s => T.bodyFont.replace('{s}', s);
 
 /* =====================================================================
@@ -118,7 +128,8 @@ const MAP_TOWNS = [['Pancake Flats', 0.6, 0.27], ['Silo Springs', 0.63, 0.37], [
 function sizeMap() {
   MDPR = Math.min(window.devicePixelRatio || 1, 2.5);
   MW = mapC.parentElement.clientWidth;
-  MH = Math.round(clamp(MW * 0.95, 260, 520));
+  const asp = parseFloat(getComputedStyle(mapC).getPropertyValue('--aspect')) || 0.82;
+  MH = Math.round(clamp(MW * asp, 170, 520));
   mapC.width = Math.round(MW * MDPR); mapC.height = Math.round(MH * MDPR);
   mapC.style.height = MH + 'px';
   mctx.setTransform(MDPR, 0, 0, MDPR, 0, 0);
@@ -143,16 +154,13 @@ function arrow(c, pts, w, col, label, lx, ly) {
   if (label) tag(c, label, mx(lx), my(ly), col);
 }
 function tag(c, text, x, y, col) {
-  const M = T.map, pop = true;
-  c.font = pop ? '800 11px -apple-system,BlinkMacSystemFont,sans-serif' : '600 11.5px "Hiragino Mincho ProN","Yu Mincho",Georgia,serif';
-  const w = c.measureText(text).width + 12;
-  const bg = col || M.tag;
-  if (pop) { c.fillStyle = T.ink; c.fillRect(x - w / 2 + 3, y - 9 + 3, w, 19); }
-  c.fillStyle = bg; c.strokeStyle = T.ink; c.lineWidth = M.tagLW;
-  c.fillRect(x - w / 2, y - 9, w, 19); c.strokeRect(x - w / 2, y - 9, w, 19);
-  const light = ['#ffffff', '#fbf5e8', '#d4ff3a', '#25e0ff', '#2bd47a', '#9fc4d6', '#fff27a', '#ff7a1a', '#c9dbe3'];
-  c.fillStyle = light.includes(bg) ? T.ink : '#fff';
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y + 0.5);
+  // ruhige Kartenbeschriftung: helles Schild mit farbigem Punkt
+  c.font = '700 11px -apple-system,BlinkMacSystemFont,sans-serif';
+  const dot = col ? 9 : 0, w = c.measureText(text).width + 12 + dot, x0 = x - w / 2;
+  c.fillStyle = 'rgba(255,250,240,.92)'; c.strokeStyle = 'rgba(30,24,20,.55)'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect ? c.roundRect(x0, y - 9, w, 18, 5) : c.rect(x0, y - 9, w, 18); c.fill(); c.stroke();
+  if (col) { c.beginPath(); c.arc(x0 + 9, y, 3.5, 0, 6.283); c.fillStyle = col; c.fill(); }
+  c.fillStyle = T.ink; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x + dot / 2, y + 0.5);
 }
 
 function drawMap() {
@@ -214,7 +222,7 @@ function drawMap() {
   if (pop) {
     c.beginPath();
     for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, r = k % 2 ? sr + 3 : sr + 8 + (P.t - 18) * 0.45; c.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); }
-    c.closePath(); c.fillStyle = '#ff2e88'; c.fill(); c.strokeStyle = T.ink; c.lineWidth = 2.5; c.stroke();
+    c.closePath(); c.fillStyle = '#f2d39a'; c.fill(); c.strokeStyle = T.ink; c.lineWidth = 1.5; c.stroke();
     c.beginPath(); c.arc(sx, sy, sr, 0, 6.283); c.fillStyle = M.sun; c.fill(); c.stroke();
   } else {
     c.beginPath(); c.arc(sx, sy, sr + 2, 0, 6.283); c.fillStyle = M.sun; c.fill();
@@ -231,23 +239,40 @@ function drawMap() {
   tag(c, 'Rockies', mx(0.085), my(0.03) + 12);
   tag(c, 'Trockenlinie', mx(ud), my(0.82) - 2, M.dryline);
   tag(c, 'Great Plains', mx(0.5), my(0.19));
-  tag(c, 'Golf von Mexiko', mx(0.66), my(0.94), pop ? '#7b2cff' : '#2f4a7a');
+  tag(c, 'Golf von Mexiko', mx(0.66), my(0.94), M.gulfTag);
   // Startpunkt
   const px = mx(sel.u), py = my(sel.v);
   if (pop) {
     c.beginPath();
     for (let k = 0; k < 20; k++) { const a = k / 20 * 6.283, r = k % 2 ? 11 : 24; c.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); }
-    c.closePath(); c.fillStyle = '#d4ff3a'; c.fill(); c.strokeStyle = T.ink; c.lineWidth = 3; c.stroke();
-    c.beginPath(); c.arc(px, py, 7, 0, 6.283); c.fillStyle = '#ff2e88'; c.fill(); c.stroke();
+    c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = T.ink; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.arc(px, py, 7, 0, 6.283); c.fillStyle = HMA.THEME.accent; c.fill(); c.stroke();
   } else {
     c.save(); c.translate(px, py); c.rotate(-0.1);
     c.fillStyle = 'rgba(251,245,232,.85)'; c.fillRect(-13, -13, 26, 26);
     c.strokeStyle = '#d6452b'; c.lineWidth = 2; c.strokeRect(-13, -13, 26, 26);
-    c.fillStyle = '#d6452b'; c.font = '17px ' + T.font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('竜', 0, 1);
+    
     c.restore();
   }
 }
 
+/* Prognose: 400 Mal würfeln, wie die Simulation es täte -> Tornado-Chance und Stärke-Verteilung */
+function outlook(e) {
+  const n = 400, ef = [0, 0, 0, 0, 0, 0]; let tor = 0;
+  for (let i = 0; i < n; i++) { const o = decide(e); if (o.kind === 'tornado') { tor++; ef[o.ef]++; } }
+  return { p: tor / n, ef: ef.map(x => x / n) };
+}
+const EF_WORDS = ['schwach', 'mäßig', 'kräftig', 'schwer', 'verheerend', 'extrem'];
+function showOutlook(e) {
+  const o = outlook(e), pct = Math.round(o.p * 100);
+  $('#oddsPct').textContent = pct + ' %';
+  const C = 2 * Math.PI * 19; $('#oddsRing').style.strokeDasharray = `${(C * o.p).toFixed(1)} ${C.toFixed(1)}`;
+  const mx = Math.max(...o.ef, 0.0001), mode = o.ef.indexOf(Math.max(...o.ef));
+  $('#efBars').innerHTML = o.ef.map((v, i) => `<div class="efb${o.p > 0.02 && i === mode ? ' top' : ''}"><i style="height:${Math.max(3, v / mx * 46)}px"></i><span>EF${i}</span></div>`).join('');
+  let lo = -1, hi = -1; o.ef.forEach((v, i) => { if (v / Math.max(o.p, 1e-6) >= 0.12) { if (lo < 0) lo = i; hi = i; } });
+  $('#verdict').innerHTML = o.p < 0.03 ? `Kein Tornado zu erwarten<small>${forecast(e)}</small>`
+    : `Meist EF${mode} (${EF_WORDS[mode]})<small>${lo === hi ? 'kaum Streuung' : `Spanne EF${lo}–EF${hi}`} · ${pct >= 60 ? 'sehr wahrscheinlich' : pct >= 30 ? 'gut möglich' : 'eher unwahrscheinlich'}</small>`;
+}
 function updateReadout() {
   $('#o-td').textContent = P.td + ' °C';
   $('#o-t').textContent = P.t + ' °C';
@@ -263,6 +288,7 @@ function updateReadout() {
   $('#v-stp').textContent = e.stp.toFixed(1);
   $('#stpbar').style.width = clamp(e.stp / 8 * 100, 0, 100) + '%';
   $('#prog').textContent = forecast(e);
+  showOutlook(e);
   drawMap();
 }
 function setHint(text, warn) { const h = $('#maphint'); h.textContent = text; h.classList.toggle('warn', !!warn); }
@@ -473,11 +499,11 @@ function enterPhase(n) {
   switch (n) {
     case 'cumulus':
       Object.assign(VT, { grow: k === 'blue' ? 0.22 : 0.5, dark: 0, wind: 0.03, anvil: 0 });
-      caption('Chuck Barometer, live: „Die Sonne heizt, die Luft steigt auf. Noch ist alles flauschig und süß.“');
+      caption('Die Sonne heizt, die Luft steigt auf. Noch ist alles flauschig und harmlos.');
       break;
     case 'collapse':
       Object.assign(VT, { grow: 0.16, dark: 0, wind: 0.02 });
-      caption('Oben liegt eine warme Luftschicht wie ein Topfdeckel. Die Wolken kommen nicht durch. Chuck geht grillen.');
+      caption('Oben liegt eine warme Luftschicht wie ein Topfdeckel. Die Wolken kommen nicht durch. Die Nachbarn holen den Grill raus.');
       break;
     case 'storm':
       Object.assign(VT, { grow: 0.85, dark: 0.22, rain: 1, wind: 0.1, anvil: 1, dutch: -0.02 });
@@ -494,13 +520,12 @@ function enterPhase(n) {
       break;
     case 'wall':
       Object.assign(VT, { grow: 1, dark: 0.34, rot: 1.4, rain: 0.9, wall: 1, funnel: 0.35, wind: 0.18, anvil: 1, dutch: -0.05, menace: 1 });
-      caption('Unter der Wolke senkt sich eine Wallcloud ab. Die Sirenen heulen. Alle ab in den Keller. Chuck lockert die Krawatte.');
+      caption('Unter der Wolke senkt sich eine Wallcloud ab. Die Sirenen heulen. Alle ab in den Keller.');
       break;
     case 'tornado':
       Object.assign(VT, { grow: 1, dark: 0.36 + ef * 0.02, rot: 2, rain: 0.8, wall: 1, funnel: 1, wind: 0.32 + ef * 0.06, anvil: 1, width: 1, dutch: -0.09, menace: 1 });
       caption(`BODENKONTAKT! Tornado der Stärke EF${ef}, auf der EF-Skala von 0 (Äste knicken) bis 5 (Häuser weg).`);
       S.speedlines = 0.9; S.flash = 0.8;
-      sfxText(ef >= 3 ? 'ズドーン!' : 'ドン!', W / 2, H * 0.36, 1.4);
       FX.crash(); FX.thump(); HMA.haptic('heavy');
       S.nextLine = S.t + 7;
       { const el = $('#ef'); el.textContent = 'EF' + ef; el.classList.add('hot'); }
@@ -524,23 +549,19 @@ function enterPhase(n) {
    5. MANGA-PANELS
    ===================================================================== */
 function panelDef(id) {
-  const st = 'pop', pop = st === 'pop', ch = HMA.CHUCK[st], rc = () => HMA.randomChar(st);
+  const rc = () => HMA.randomChar();
   switch (id) {
-    case 'mic': return { fig: { pose: 'mic', ch, expr: 'shock', mic: true }, sfx: 'ゴゴゴゴ', kanji: '旋', text: 'Chuck: „Leute … die Wolke DREHT sich!“', bg: pop ? '#25e0ff' : '#c9dbe3' };
-    case 'touch': return { fig: { pose: 'point', ch, expr: 'shock' }, sfx: 'ドドドド', kanji: '竜', text: `„DA! Bodenkontakt! EF${S.ef}!“`, bg: pop ? '#ff2e88' : '#f3c9c4', big: true };
-    case 'cow': return { cow: true, sfx: 'モォォォ', kanji: '牛', text: 'Kuh Berta, unfreiwillig im Steigflug.', bg: pop ? '#d4ff3a' : '#cfe3c4' };
-    case 'fly': return { fig: { pose: 'fly', ch: rc(), expr: 'scream', rot: -0.5 }, sfx: 'ヒューン', kanji: '飛', text: pick(PEOPLE_LINES), bg: pop ? '#ff9a6b' : '#efe0b5' };
-    case 'combo': return { fig: { pose: 'scream', ch: rc(), expr: 'scream' }, sfx: 'ギャー', kanji: '連', text: 'COMBO ×5! Die Nachbarschaft ist sprachlos.', bg: pop ? '#b98cff' : '#e7d3e8' };
-    case 'cling': return { fig: { pose: 'cling', ch: rc(), expr: 'scream', rot: -Math.PI / 2 }, pole: true, sfx: 'ビュオオ', kanji: '風', text: '„Halt dich fest, Earl!“', bg: pop ? '#7ff0c8' : '#e6ecef' };
-    case 'rope': return { fig: { pose: 'pose', ch, expr: 'smug' }, sfx: 'シュルル', kanji: '終', text: 'Chuck: „… und tschüss.“', bg: pop ? '#ffd84a' : '#f6d7a7' };
-    case 'meh': {
-      const t = { blue: 'Chuck: „Schäfchenwolken. Ich bin Meteorologe geworden für DAS?“', cap: 'Chuck: „Der Deckel hält. Ich hol die Grillzange.“',
-        pulse: 'Chuck: „Nass, laut, aber ohne Drehung. Nächstes Mal mehr Jetstream!“', supercell: 'Chuck: „Hagel ja, Rüssel nein. Die Atmosphäre ziert sich.“' }[S.kind] || '';
-      return { fig: { pose: pop ? 'pose' : 'calm', ch, expr: pop ? 'smug' : 'calm' }, sfx: pop ? 'シーン' : 'しーん', kanji: '静', text: t, bg: pop ? '#9fe8d8' : '#efe0b5' };
-    }
+    case 'mic': return { fig: { pose: 'point', ch: rc(), expr: 'shock' }, sfx: 'DA OBEN!', text: '„Die Wolke … sie DREHT sich!“', bg: HMA.THEME.panel[0] };
+    case 'touch': return { fig: { pose: 'scream', ch: rc(), expr: 'scream' }, sfx: 'WUMMS', text: `Bodenkontakt! EF${S.ef}!`, bg: HMA.THEME.panel[1], big: true };
+    case 'cow': return { cow: true, sfx: 'MUUUH', text: 'Kuh Berta, unfreiwillig im Steigflug.', bg: HMA.THEME.panel[2] };
+    case 'fly': return { fig: { pose: 'fly', ch: rc(), expr: 'scream', rot: -0.5 }, sfx: 'WUSCH', text: pick(PEOPLE_LINES), bg: HMA.THEME.panel[3] };
+    case 'combo': return { fig: { pose: 'scream', ch: rc(), expr: 'scream' }, sfx: 'AAAH', text: 'Combo ×5! Die Nachbarschaft ist sprachlos.', bg: HMA.THEME.panel[0] };
+    case 'cling': return { fig: { pose: 'cling', ch: rc(), expr: 'scream', rot: -Math.PI / 2 }, pole: true, sfx: 'HUIII', text: '„Halt dich fest, Earl!“', bg: HMA.THEME.panel[1] };
+    default: return null;
   }
 }
 function panel(id) {
+  if (!panelDef(id)) return;
   if (S.seen[id]) return;
   S.seen[id] = true;
   const p = panelDef(id); if (!p) return;
@@ -557,7 +578,7 @@ function panelSprite(p, pw, ph) {
   c.save(); shape(); c.clip();
   const fcx = px + pw * 0.38, fcy = py + ph * 0.45;
   if (pop) {
-    // heller Kern, dann Konzentrationslinien (集中線) wie im Manga
+    // heller Kern, dann Konzentrationslinien wie im Comic
     const rg = c.createRadialGradient(fcx, fcy, 0, fcx, fcy, pw * 0.7); rg.addColorStop(0, 'rgba(255,255,255,.75)'); rg.addColorStop(0.5, 'rgba(255,255,255,.15)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = rg; c.fillRect(px, py, pw, ph);
     const R = WA.rng(p.sfx.length * 31 + Math.round(pw));
@@ -580,7 +601,7 @@ function panelSprite(p, pw, ph) {
     c.fillStyle = ink; for (let i = 0; i < 5; i++) { c.fillRect(fcx - ph * 0.7 - i * 10, fcy - 20 + i * 14, ph * 0.35, pop ? 3 : 1); }
   } else if (p.fig) {
     if (p.pole) { c.fillStyle = ink; for (let i = 0; i < 6; i++) c.fillRect(px + pw * (0.3 + (i % 3) * 0.2), py + ph * (0.2 + i * 0.12), pw * 0.18, 3); }
-    if (p.pole) { c.fillStyle = pop ? '#7b2cff' : '#8a6f5c'; c.fillRect(px + pw * 0.08, py - 10, pop ? 12 : 8, ph + 20); c.strokeStyle = ink; c.lineWidth = pop ? 3 : 1; c.strokeRect(px + pw * 0.08, py - 10, pop ? 12 : 8, ph + 20); }
+    if (p.pole) { c.fillStyle = '#7a7470'; c.fillRect(px + pw * 0.08, py - 10, pop ? 12 : 8, ph + 20); c.strokeStyle = ink; c.lineWidth = pop ? 3 : 1; c.strokeRect(px + pw * 0.08, py - 10, pop ? 12 : 8, ph + 20); }
     // „cling“: Figur liegt waagerecht im Wind, Hände am Mast links
     const cu = Math.min(pw * 0.04, ph * 0.075), poleX = px + pw * 0.08 + 6;
     const h = p.fig.pose === 'cling' ? HMA.FIG_H * cu : p.fig.pose === 'fly' ? ph * 1.1 : ph * 1.6;
@@ -612,20 +633,12 @@ function drawPanel(c, p) {
   shape(); c.strokeStyle = ink; c.lineWidth = pop ? 5 : 1.6; c.stroke();
   if (!pop) { c.strokeRect(px + 5, py + 5, pw - 10, ph - 10); }
   // Lautschrift
-  const fs = ph * (pop ? 0.15 : 0.13);
-  c.font = `${fs}px ${T.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const fs = Math.min(ph * 0.13, pw * 0.09);
+  c.font = `800 ${fs}px ${T.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   if (pop) {
     c.save(); c.translate(px + pw * 0.76, py + ph * 0.13); c.rotate(-0.15 + Math.sin(p.t * 10) * 0.02);
-    c.lineWidth = 9; c.strokeStyle = ink; c.strokeText(p.sfx, 0, 0); c.fillStyle = '#d4ff3a'; c.fillText(p.sfx, 0, 0);
+    c.lineWidth = 7; c.strokeStyle = ink; c.strokeText(p.sfx, 0, 0); c.fillStyle = '#fff'; c.fillText(p.sfx, 0, 0);
     c.restore();
-  } else {
-    const chars = [...p.sfx];
-    chars.forEach((chr, i) => { const x = px + pw - 22, y = py + 26 + i * fs * 1.05; c.lineWidth = 4; c.strokeStyle = '#fbf5e8'; c.strokeText(chr, x, y); c.fillStyle = '#d6452b'; c.fillText(chr, x, y); });
-    // Stempel
-    const sx = px + 16, sy = py + ph - 52;
-    c.save(); c.translate(sx + 18, sy + 18); c.rotate(-0.08);
-    c.fillStyle = 'rgba(251,245,232,.8)'; c.fillRect(-18, -18, 36, 36); c.strokeStyle = '#d6452b'; c.lineWidth = 2; c.strokeRect(-18, -18, 36, 36);
-    c.fillStyle = '#d6452b'; c.font = `22px ${T.font}`; c.fillText(p.kanji, 0, 1); c.restore();
   }
   // Text
   if (!p.text) { c.restore(); return; }
@@ -695,9 +708,8 @@ function hit(o) {
       if (S.ef >= 4 && Math.random() < 0.45) { toOrbit(o, 1.3); bubbleAt(o, 'Unser Haus macht Urlaub!'); }
       else { wreck(o); debrisBurst(o, o.roof, 5); debrisBurst(o, o.col, 4); }
       spawnPeople(o, o.people); addScore(base, o); FX.crash();
-      if (Math.random() < 0.35) sfxAtWorld(pick(['バキッ!', 'ドカーン!', 'ガシャン!']), o);
       break;
-    case 'barn': wreck(o); debrisBurst(o, T.barn, 9); addScore(base, o); FX.crash(); if (Math.random() < 0.5) sfxAtWorld('バキバキ!', o); break;
+    case 'barn': wreck(o); debrisBurst(o, T.barn, 9); addScore(base, o); FX.crash(); break;
     case 'silo': wreck(o); debrisBurst(o, T.silo, 4); debrisBurst(o, '#f2c14e', 30, 'corn'); addScore(base, o, 'Popcorn-Regen'); FX.crash(); break;
     case 'trailer': toOrbit(o, 1.1); spawnPeople(o, o.people); addScore(base, o); FX.crash(); break;
     case 'car': toOrbit(o, 0.9); addScore(base, o); FX.thump(); break;
@@ -729,13 +741,13 @@ function sfxAtWorld(text, o) { sfxs.push({ text, wx: o.x, wy: o.y, t: 0, rot: ra
    7. UPDATE
    ===================================================================== */
 const MID_LINES = [
-  'Chuck: „Leute, das ist kein Wetter mehr, das ist eine Persönlichkeit.“',
+  'Wetterdienst: „Das ist kein Wetter mehr, das ist eine Persönlichkeit.“',
   'Alle sitzen im Keller. Nur die Kühe nicht. Die Kühe waren nicht informiert.',
   'Schalte zu Onkel Earl: „Ich hab gesagt, das Trampolin muss festgebunden werden!“',
   'Drei Versicherungsvertreter weinen gleichzeitig auf drei Kanälen.',
-  'Chuck: „Ich wiederhole: Bitte filmen Sie das NICHT vom Dach aus.“',
+  'Durchsage: „Bitte filmen Sie das NICHT vom Dach aus.“',
   'Eilmeldung: Der Gartenzwerg von Familie Miller wurde zuletzt über Nebraska gesehen.',
-  'Chuck: „Das Klima? Darüber reden wir nach der Werbung. Also nie. Kleiner Scherz.“'
+  'Radio: „Das Klima? Darüber reden wir nach der Werbung.“'
 ];
 
 function update(dtReal) {
@@ -793,7 +805,7 @@ function update(dtReal) {
   if ((n === 'storm' || n === 'supercell' || n === 'hail' || n === 'wall' || n === 'tornado') && Math.random() < dt * (n === 'storm' ? 0.7 : 0.4)) lightning();
 
   // Bedrohliche Lautschrift (Pop)
-  if (T.menace && V.menace > 0.1 && Math.random() < dt * 1.2 * V.menace && menace.length < 3) {
+  if (false && V.menace > 0.1 && Math.random() < dt * 1.2 * V.menace && menace.length < 3) {
     const side = Math.random() < 0.5;
     menace.push({ x: side ? rand(16, W * 0.2) : rand(W * 0.8, W - 16), y: rand(H * 0.18, H * 0.75), t: 0, s: rand(0.8, 1.4) });
   }
@@ -856,7 +868,7 @@ function lightning() {
   S.flash = Math.max(S.flash, 0.55);
   FX.thunder();
   const tree = objs.find(o => o.type === 'tree' && o.state === 'ok' && Math.abs(proj(o.x, o.y)[0] - x) < 30 * Z && Math.abs(proj(o.x, o.y)[1] - gy) < 50 * Z);
-  if (tree) { tree.state = 'zapped'; S.stats.zap = (S.stats.zap || 0) + 1; addScore(POINTS.zap, tree, 'Blitz'); sfxAtWorld('ビリッ!', tree); }
+  if (tree) { tree.state = 'zapped'; S.stats.zap = (S.stats.zap || 0) + 1; addScore(POINTS.zap, tree, 'Blitz'); }
 }
 
 /* =====================================================================
@@ -948,7 +960,7 @@ function render() {
     const a = clamp((255 - Math.min(tint[0], tint[1], tint[2])) / 255 * 0.7, 0, 0.22);
     c.fillStyle = `rgba(${Math.round(tint[0] * 0.45)},${Math.round(tint[1] * 0.4)},${Math.round(tint[2] * 0.75)},${a})`; c.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6);
   }
-  if (V.dark > 0.01) { c.fillStyle = `rgba(40,10,70,${V.dark * 0.32})`; c.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6); }
+  if (V.dark > 0.01) { c.fillStyle = `rgba(${T.night},${V.dark * 0.38})`; c.fillRect(-W * 0.3, -H * 0.3, W * 1.6, H * 1.6); }
   c.restore();
   // Kino-Vignette
   if (!vign || vign.w !== W || vign.h !== H) { const g = c.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.8); g.addColorStop(0, 'rgba(12,8,24,0)'); g.addColorStop(1, 'rgba(12,8,24,.42)'); vign = { g, w: W, h: H }; }
@@ -956,14 +968,14 @@ function render() {
 
   for (const b of bolts) drawBolt(c, b);
   if (S.flash > 0) { c.fillStyle = `rgba(${T.flash},${S.flash * 0.55})`; c.fillRect(0, 0, W, H); }
-  for (const m of menace) drawMenace(c, m);
   for (const p of popups) {
     const [x, y] = proj(p.x, p.y);
-    const a = 1 - p.t / 1.3, yy = y - p.z * Z - p.t * 50 * Z;
+    const a = 1 - p.t / 1.3, yy = y - p.z * Z - p.t * 40 * Z;
     c.globalAlpha = clamp(a * 1.5, 0, 1);
-    c.font = `${(p.big ? 17 : 13) * Z}px ${T.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    c.lineWidth = pop ? 5 : 3.5; c.strokeStyle = T.popupStroke; c.strokeText(p.text, x, yy);
-    c.fillStyle = p.big ? T.popupFill : (pop ? '#fff' : T.ink); c.fillText(p.text, x, yy);
+    c.font = `800 ${(p.big ? 14 : 11) * Z}px ${T.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const txt = p.text.replace(/^.* (\+\d+)$/, '$1');
+    c.lineWidth = 3.5; c.strokeStyle = 'rgba(20,18,16,.85)'; c.strokeText(txt, x, yy);
+    c.fillStyle = '#fff'; c.fillText(txt, x, yy);
     c.globalAlpha = 1;
   }
   for (const b of bubbles) drawBubble(c, b);
@@ -981,14 +993,6 @@ function drawMist(c) {
     const xx = W * x + Math.sin(t * 0.2 + i) * 20, yy = H * y, ww = W * w, hh = H * 0.035;
     c.beginPath(); c.roundRect ? c.roundRect(xx, yy, ww, hh, hh / 2) : c.rect(xx, yy, ww, hh); c.fill();
   });
-}
-function drawMenace(c, m) {
-  const a = m.t < 0.3 ? m.t / 0.3 : m.t > 2 ? (2.4 - m.t) / 0.4 : 1;
-  c.save(); c.globalAlpha = clamp(a, 0, 1);
-  c.font = `${32 * Z * m.s}px ${T.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  c.translate(m.x + Math.sin(m.t * 18) * 1.5, m.y - m.t * 10); c.rotate(-0.1);
-  c.lineWidth = 7; c.strokeStyle = T.ink; c.strokeText('ゴ', 0, 0); c.fillStyle = '#d4ff3a'; c.fillText('ゴ', 0, 0);
-  c.restore();
 }
 
 function drawDebris(c, d) {
@@ -1146,7 +1150,7 @@ function drawTree(c, s, o) {
   }
 }
 function stars(c, x, y, s) {
-  c.fillStyle = true ? '#d4ff3a' : '#d6452b'; c.strokeStyle = T.ink; c.lineWidth = 1;
+  c.fillStyle = '#f2d06b'; c.strokeStyle = T.ink; c.lineWidth = 1;
   for (let i = 0; i < 3; i++) {
     const a = S.t * 5 + i * 2.1, sx = x + Math.cos(a) * 7 * s, sy = y + Math.sin(a) * 2.5 * s;
     c.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 1.2 * s : 3 * s, b = k / 10 * 6.283 - 1.57; c.lineTo(sx + Math.cos(b) * r, sy + Math.sin(b) * r); } c.closePath(); c.fill(); c.stroke();
@@ -1237,6 +1241,7 @@ function drawSky(c, gx, gy) {
   const P = [];
   S.tower.forEach(p => { const r = p.r * Z * clamp(g * 1.4 - p.k * 0.15, 0, 1.2); if (r >= 1) P.push({ x: cx + p.dx * Z, y: cy - p.up * Z * clamp(g * 1.3, 0, 1), r, top: true }); });
   S.puffs.forEach(p => { const a = p.a + V.rotA * (0.6 + p.k * 0.5); P.push({ x: cx + Math.cos(a) * p.rad * Z * (0.4 + 0.6 * g), y: cy + Math.sin(a) * p.rad * 0.3 * Z * (0.4 + 0.6 * g) + p.dy * Z, r: p.r * Z * (0.25 + 0.75 * g) }); });
+  if (V.wall > 0.02) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + S.t * 0.5; P.push({ x: gx + Math.cos(a) * 34 * Z * V.wall, y: cy + 26 * Z * V.wall + Math.sin(a) * 6 * Z, r: (15 + (i % 3) * 4) * Z * V.wall, wall: true }); }
   P.sort((a, b) => a.y - b.y);
   const union = () => { c.beginPath(); for (const p of P) { c.moveTo(p.x + p.r, p.y); c.arc(p.x, p.y, p.r, 0, 6.283); } };
   let minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9;
@@ -1247,8 +1252,8 @@ function drawSky(c, gx, gy) {
   c.save(); union(); c.clip();
   // 2) jedes Bällchen mit Licht von links oben (Blumenkohl-Volumen)
   for (const p of P) {
-    const gr = c.createRadialGradient(p.x - p.r * 0.45, p.y - p.r * 0.5, p.r * 0.1, p.x, p.y, p.r * 1.05);
-    gr.addColorStop(0, mixc(dk * 0.35 - 0.25)); gr.addColorStop(0.6, mixc(dk * 0.75)); gr.addColorStop(1, mixc(dk + 0.35));
+    const gr = c.createRadialGradient(p.x - p.r * 0.3, p.y - p.r * 0.35, p.r * 0.3, p.x, p.y, p.r * 1.1);
+    gr.addColorStop(0, mixc(dk * 0.5 - 0.15)); gr.addColorStop(0.75, mixc(dk * 0.7)); gr.addColorStop(1, mixc(dk + 0.15));
     c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fillStyle = gr; c.fill();
     // innere Kante oben links als feine Tuschelinie
     c.beginPath(); c.arc(p.x, p.y, p.r * 0.98, Math.PI * 1.05, Math.PI * 1.7); c.strokeStyle = 'rgba(26,20,38,.55)'; c.lineWidth = 1.1; c.stroke();
@@ -1265,18 +1270,6 @@ function drawSky(c, gx, gy) {
     for (let i = 0; i < 9; i++) { const a = V.rotA * 1.2 + i * 0.7; c.beginPath(); c.ellipse(cx, cy + 6 * Z, (70 + i * 12) * Z, (16 + i * 3) * Z, 0, a, a + 0.7); c.stroke(); }
   }
   c.restore();
-  // 5) Wallcloud: abgesenkter, zerfranster Block mit senkrechten Streifen
-  if (V.wall > 0.02) {
-    const wy = cy + 30 * Z * V.wall, rw = 60 * Z * V.wall, rh = 16 * Z * V.wall;
-    const wall = () => { c.beginPath(); c.moveTo(gx - rw, wy - rh * 0.6);
-      for (let i = 0; i <= 28; i++) { const t = i / 28, x = gx - rw + t * rw * 2; c.lineTo(x, wy + rh * (0.55 + 0.12 * Math.sin(i * 1.9 + S.t * 1.5) + 0.25 * Math.sin(t * 3.14))); }
-      c.lineTo(gx + rw, wy - rh * 0.6); c.quadraticCurveTo(gx, wy - rh * 1.3, gx - rw, wy - rh * 0.6); c.closePath(); };
-    wall(); const wg = c.createLinearGradient(0, wy - rh, 0, wy + rh); wg.addColorStop(0, mixc(dk * 0.6)); wg.addColorStop(1, mixc(dk + 0.35, 0.9)); c.fillStyle = wg; c.fill();
-    c.save(); wall(); c.clip(); c.strokeStyle = 'rgba(26,20,38,.22)'; c.lineWidth = 0.7;
-    c.beginPath(); for (let x = gx - rw; x < gx + rw; x += 7 * Z) { c.moveTo(x, wy - rh); c.lineTo(x + Math.sin(x) * 2, wy + rh); } c.stroke();
-    HMA.hatchRect(c, gx, wy - rh, gx + rw, wy + rh, 2.6, -0.85, 'rgba(26,20,38,.35)', 0.8); c.restore();
-    wall(); c.strokeStyle = 'rgba(26,20,38,.7)'; c.lineWidth = 1.4; c.stroke();
-  }
 }
 
 function drawTornado(c, gx, gy) {
@@ -1298,7 +1291,7 @@ function drawTornado(c, gx, gy) {
   const shape = () => { c.beginPath(); c.moveTo(Lp[0][0], Lp[0][1]); for (const p of Lp) c.lineTo(p[0], p[1]); for (let i = N; i >= 0; i--) c.lineTo(Rp[i][0], Rp[i][1]); c.closePath(); };
   // Kondensationsrüssel: zylindrisch beleuchtet (links hell, rechts dunkel)
   { const m = N >> 1, g = c.createLinearGradient(Lp[m][0], 0, Rp[m][0], 0);
-    g.addColorStop(0, '#cbc1d6'); g.addColorStop(0.3, '#a598b8'); g.addColorStop(0.7, '#5e5274'); g.addColorStop(1, '#2e2640'); c.fillStyle = g; }
+    g.addColorStop(0, T.funnel[0]); g.addColorStop(0.3, T.funnel[1]); g.addColorStop(0.7, T.funnel[2]); g.addColorStop(1, T.funnel[3]); c.fillStyle = g; }
   shape(); c.fill();
   c.save(); shape(); c.clip();
   // Streifen (Striations): viele feine, gebogene Querlinien, die sich drehen
@@ -1318,7 +1311,7 @@ function drawTornado(c, gx, gy) {
   shape(); c.strokeStyle = T.ink; c.lineWidth = 2.6; c.lineJoin = 'round'; c.stroke();
   // Pop-Akzent: pinkes Streiflicht an der Lichtkante
   c.beginPath(); for (let i = 2; i < N - 2; i++) { const p = Lp[i]; i === 2 ? c.moveTo(p[0] + 2.5, p[1]) : c.lineTo(p[0] + 2.5, p[1]); }
-  c.strokeStyle = 'rgba(255,46,136,.75)'; c.lineWidth = 1.8; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.stroke();
   // Trümmer- und Staubwolke am Boden
   if (len > 0.95) {
     const R = wb * 2.1 + 12 * Z, lumps = [];
@@ -1326,9 +1319,9 @@ function drawTornado(c, gx, gy) {
     const du = () => { c.beginPath(); for (const [x, y, r] of lumps) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.283); } };
     c.globalAlpha *= 0.85;
     du(); c.strokeStyle = T.ink; c.lineWidth = 1.6; c.stroke();
-    du(); c.fillStyle = '#b8a283'; c.fill();
+    du(); c.fillStyle = T.dust[0]; c.fill();
     c.save(); du(); c.clip();
-    for (const [x, y, r] of lumps) { const gr = c.createRadialGradient(x - r * 0.4, y - r * 0.5, 0, x, y, r); gr.addColorStop(0, '#e6d8bf'); gr.addColorStop(1, '#957b5a'); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fillStyle = gr; c.fill(); }
+    for (const [x, y, r] of lumps) { const gr = c.createRadialGradient(x - r * 0.4, y - r * 0.5, 0, x, y, r); gr.addColorStop(0, T.dust[0]); gr.addColorStop(1, HMA.mix(T.dust[0], T.dust[1], 0.55)); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fillStyle = gr; c.fill(); }
     HMA.hatchRect(c, gx, gy - R * 0.2, gx + R * 1.3, gy + R, 2.6, -0.85, 'rgba(26,20,38,.25)', 0.7);
     c.restore();
     for (let i = 0; i < 40; i++) {
@@ -1371,7 +1364,7 @@ function drawSfx(c, s) {
   if (!s.screen) { [x, y] = proj(s.wx, s.wy); y -= 44 * Z; }
   const k = s.t < 0.12 ? s.t / 0.12 : 1, a = s.t > 0.8 ? (1.1 - s.t) / 0.3 : 1;
   c.save(); c.translate(x, y); c.rotate(s.rot); c.scale(k * s.scale, k * s.scale); c.globalAlpha = clamp(a, 0, 1);
-  c.font = `${34 * Z}px ${T.font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `800 ${34 * Z}px ${T.font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.lineJoin = 'round'; c.lineWidth = true ? 10 : 5; c.strokeStyle = T.sfxStroke; c.strokeText(s.text, 0, 0);
   c.fillStyle = s.screen ? T.sfxFill : (true ? '#fff' : T.ink); c.fillText(s.text, 0, 0);
   c.restore();
@@ -1448,19 +1441,31 @@ const TIPS = [
   'Bäume pflanzen hält keinen Tornado auf, kühlt aber Städte bei Hitze und bindet CO₂. Und es macht gute Laune.',
   'Trampolin festbinden. Gilt auch ohne Klimakrise.'
 ];
-const TITLES = ['EF0 – Gartenmöbel-Umverteiler', 'EF1 – Dachdecker-Konjunkturprogramm', 'EF2 – Chuck verschüttet seinen Kaffee',
-  'EF3 – Chuck Barometer ist sprachlos', 'EF4 – Versicherungen in Schockstarre', 'EF5 – Legendär. Leider.'];
+const TITLES = ['EF0 – Gartenmöbel-Umverteiler', 'EF1 – Dachdecker-Konjunkturprogramm', 'EF2 – Der Gartenzaun ist jetzt im Nachbarort',
+  'EF3 – Die Wetter-App ist sprachlos', 'EF4 – Versicherungen in Schockstarre', 'EF5 – Legendär. Leider.'];
 
 function drawPortrait(kind) {
   const cv = $('#rPortrait'), c = cv.getContext('2d');
-  const d = Math.min(devicePixelRatio || 1, 2.5), w = cv.clientWidth || 110, h = cv.clientHeight || 150;
+  const d = Math.min(devicePixelRatio || 1, 2.5), w = cv.clientWidth || 92, h = cv.clientHeight || 118;
   cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
-  const pop = true;
-  c.fillStyle = pop ? (kind === 'tornado' ? '#ff2e88' : '#25e0ff') : (kind === 'tornado' ? '#f3c9c4' : '#efe0b5');
-  c.fillRect(0, 0, w, h);
-  if (pop) { for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; c.beginPath(); c.moveTo(w / 2, h * 0.4); c.lineTo(w / 2 + Math.cos(a) * w, h * 0.4 + Math.sin(a) * w); c.lineTo(w / 2 + Math.cos(a + 0.1) * w, h * 0.4 + Math.sin(a + 0.1) * w); c.closePath(); c.fillStyle = i % 2 ? 'rgba(255,255,255,.3)' : 'rgba(18,13,28,.1)'; c.fill(); } }
-  else { c.fillStyle = 'rgba(242,184,176,.6)'; c.fillRect(0, h * 0.25, w * 0.8, h * 0.06); HMA.curl(c, w * 0.8, h * 0.15, 10, T.ink, 1); }
-  HMA.drawFigure(c, { pose: pop ? 'pose' : (kind === 'tornado' ? 'point' : 'calm'), ch: HMA.CHUCK['pop'], style: 'pop', x: w * 0.5, y: h * 1.72, h: h * 1.5, expr: pop ? 'smug' : 'calm' });
+  // Ergebnisbild: Rüssel nach Stärke oder nur Wolke
+  c.fillStyle = '#e6e1d4'; c.fillRect(0, 0, w, h);
+  const ink = T.ink, ef = S.ef;
+  c.fillStyle = T.cloudDark; c.strokeStyle = ink; c.lineWidth = 1.6;
+  const cl = () => { c.beginPath(); for (const [x, y, r] of [[0.25, 0.2, 0.18], [0.5, 0.14, 0.22], [0.75, 0.2, 0.18], [0.5, 0.26, 0.2]]) { c.moveTo(w * x + w * r, h * y); c.arc(w * x, h * y, w * r, 0, 6.283); } };
+  cl(); c.stroke(); cl(); c.fill();
+  if (kind === 'tornado') {
+    const N = 16, top = h * 0.32, bot = h * 0.9, L = [], R = [];
+    for (let i = 0; i <= N; i++) { const f = i / N, wd = w * (0.18 + ef * 0.05) * Math.pow(1 - f, 1.2) + 3, x = w * 0.5 + Math.sin(f * 4) * w * 0.05 * f; L.push([x - wd / 2, top + (bot - top) * f]); R.push([x + wd / 2, top + (bot - top) * f]); }
+    c.beginPath(); L.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); for (let i = N; i >= 0; i--) c.lineTo(R[i][0], R[i][1]); c.closePath();
+    const g = c.createLinearGradient(w * 0.3, 0, w * 0.7, 0); g.addColorStop(0, T.funnel[0]); g.addColorStop(1, T.funnel[3]); c.fillStyle = g; c.fill(); c.stroke();
+    c.fillStyle = T.dust[1]; c.beginPath(); c.ellipse(w * 0.52, bot, w * 0.28, h * 0.04, 0, 0, 6.283); c.fill();
+  } else {
+    c.strokeStyle = `rgba(${T.rain},.9)`; c.lineWidth = 1.2;
+    for (let i = 0; i < 9; i++) { const x = w * (0.2 + i * 0.075); c.beginPath(); c.moveTo(x, h * 0.42); c.lineTo(x - 5, h * 0.8); c.stroke(); }
+  }
+  c.fillStyle = '#fff'; c.font = '800 13px -apple-system,sans-serif'; c.textAlign = 'center';
+  c.fillText(kind === 'tornado' ? 'EF' + ef : '–', w / 2, h * 0.98 - 2);
 }
 
 function finish() {
@@ -1469,15 +1474,15 @@ function finish() {
   const best = store.get('hma.tornado.best', 0);
   const isBest = S.score > best;
   if (isBest) store.set('hma.tornado.best', S.score);
-  let title, sub, sfx = 'ドーン';
+  let title, sub, sfx = '';
   switch (o.kind) {
     case 'tornado': title = TITLES[o.ef]; sub = `Bahnlänge ${(S.track * 0.01).toFixed(1).replace('.', ',')} km. Alle saßen dank Warn-App rechtzeitig im Keller, nur die Frisuren hat's erwischt.`; break;
-    case 'supercell': title = 'Superzelle ohne Rüssel'; sub = o.fail ? 'Die Zutaten waren gut, trotzdem hat\'s nicht gereicht. Manchmal will die Atmosphäre einfach nicht. Echte Meteorologen hassen diesen Trick.' : 'Hagel ja, Tornado nein. Unten drehte sich nicht genug, oder die Wolkenbasis war zu hoch.'; sfx = 'バラバラ'; break;
-    case 'pulse': title = 'Gewitter ohne Drehung'; sub = 'Viel Regen, viel Blitz, keine Rotation. Ohne Windscherung fällt das Gewitter in sich zusammen.'; sfx = 'ザーザー'; break;
-    case 'cap': title = 'Der Deckel hält'; sub = 'Eine warme Schicht in der Höhe hat alles unten gehalten. Kein Auslöser, kein Gewitter.'; sfx = 'シーン'; break;
-    default: title = 'Schäfchenwolken'; sub = 'Zu trocken oder zu stabil. Die Atmosphäre hatte heute einfach keine Lust.'; sfx = 'シーン';
+    case 'supercell': title = 'Superzelle ohne Rüssel'; sub = o.fail ? 'Die Zutaten waren gut, trotzdem hat\'s nicht gereicht. Manchmal will die Atmosphäre einfach nicht. Echte Meteorologen hassen diesen Trick.' : 'Hagel ja, Tornado nein. Unten drehte sich nicht genug, oder die Wolkenbasis war zu hoch.'; break;
+    case 'pulse': title = 'Gewitter ohne Drehung'; sub = 'Viel Regen, viel Blitz, keine Rotation. Ohne Windscherung fällt das Gewitter in sich zusammen.'; break;
+    case 'cap': title = 'Der Deckel hält'; sub = 'Eine warme Schicht in der Höhe hat alles unten gehalten. Kein Auslöser, kein Gewitter.'; break;
+    default: title = 'Schäfchenwolken'; sub = 'Zu trocken oder zu stabil. Die Atmosphäre hatte heute einfach keine Lust.';
   }
-  $('#rTitle').textContent = title; $('#rSub').textContent = sub; $('#rSfx').textContent = sfx;
+  $('#rTitle').textContent = title; $('#rSub').textContent = sub;
   $('#rScore').textContent = S.score.toLocaleString('de-DE');
   $('#rBest').textContent = isBest && S.score > 0 ? 'Neuer Rekord!' : 'Rekord ' + Math.max(best, S.score).toLocaleString('de-DE');
   $('#rBest').classList.toggle('new', isBest && S.score > 0);
@@ -1520,6 +1525,7 @@ HMA.onStyle(() => {  if (S.running) { texture = HMA.pattern(ctx, 'pop'); } else 
 sizeMap(); updateReadout();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!S.running) drawMap(); });
 if (QS.get('autostart')) setTimeout(start, 300);
+{ const st = $('#setup').style, K = HMA.THEME.sliders; K.forEach((k, i) => st.setProperty('--k' + (i + 1), k)); }
 function applyPreset(pr) {
   for (const [id, key] of [['#s-td', 'td'], ['#s-t', 't'], ['#s-c', 'cold'], ['#s-s', 'shear']]) { P[key] = pr[key]; const el = $(id); el.value = pr[key]; el.dispatchEvent(new Event('input')); }
   if (pr.u !== undefined) { sel.u = pr.u; sel.v = pr.v; setHint('Rezept geladen. Startpunkt gesetzt, du kannst ihn auf der Karte noch verschieben.'); }
