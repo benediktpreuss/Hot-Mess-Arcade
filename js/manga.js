@@ -26,7 +26,7 @@ const PAL = { pop: {
   pants: ['#2a1650', '#8b5cff', '#25e0ff', '#ff2e88', '#1d0f3a'],
   iris: ['#25e0ff', '#d4ff3a', '#ff2e88', '#ffd84a'],
   lips: ['#ff2e88', '#8b5cff', '#1d0f3a', '#ff7a1a'],
-  cow: { body: '#c9a6ff', spot: '#d4ff3a', nose: '#ff2e88', horn: '#fff27a' },
+  cow: { body: '#f6f1e8', spot: '#2a2430', nose: '#f2a6b4', horn: '#efe0b5' },
   hot: '#ff2e88', acid: '#d4ff3a', cyan: '#25e0ff', purple: '#8b5cff', orange: '#ff7a1a', paper: '#fff6c9', night: '#0c0818'
 } };
 const P0 = PAL.pop;
@@ -102,7 +102,8 @@ function limbPath(c, a, b, d, r1, r2, r3, dx = 0, dy = 0) {
   c.closePath();
 }
 function hatchRect(c, x0, y0, x1, y1, sp, ang, col, lw) {
-  c.save(); c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+  c.save(); c.beginPath(); c.rect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); c.clip();
+  c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
   const d = Math.hypot(x1 - x0, y1 - y0) / 2 + sp, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux;
   for (let k = -d; k < d; k += sp) { c.moveTo(cx - ux * d + vx * k, cy - uy * d + vy * k); c.lineTo(cx + ux * d + vx * k, cy + uy * d + vy * k); }
@@ -123,7 +124,12 @@ function cel(c, path, base, L, o = {}) {
     c.save();
     c.beginPath(); c.rect(-100, -100, 200, 200); pathInto(c, path, off[0], off[1]); c.clip('evenodd');
     const b = o.box || [-12, -12, 12, 12];
-    hatchRect(c, b[0], b[1], b[2], b[3], o.hsp || 0.26, -0.95, 'rgba(20,11,36,.55)', L * 0.45);
+    hatchRect(c, b[0], b[1], b[2], b[3], (o.hsp || 0.26) * 0.8, -0.95, 'rgba(20,11,36,.5)', L * 0.32);
+    c.restore();
+    // Kreuzschraffur im tiefsten Schatten (doppelt so weit versetzt)
+    c.save();
+    c.beginPath(); c.rect(-100, -100, 200, 200); pathInto(c, path, off[0] * 1.9, off[1] * 1.9); c.clip('evenodd');
+    hatchRect(c, b[0], b[1], b[2], b[3], (o.hsp || 0.26) * 0.8, 0.75, 'rgba(20,11,36,.45)', L * 0.28);
     c.restore();
   }
   c.restore();
@@ -287,6 +293,10 @@ function drawHead(c, J, ch, expr, L, detail) {
       c.fillStyle = INK; c.fill();
       c.restore();
     }
+    // feine Gesichtslinien: Tränensack, Lachfalte
+    c.strokeStyle = 'rgba(20,11,36,.5)'; c.lineWidth = 0.03;
+    for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 0.3, 0.12); c.quadraticCurveTo(sx * 0.48, 0.2, sx * 0.7, 0.1); c.stroke(); }
+    c.beginPath(); c.moveTo(0.42, 0.62); c.quadraticCurveTo(0.5, 0.85, 0.44, 1.05); c.stroke();
     // Nase: lange Linie mit Schattendreieck
     c.beginPath(); c.moveTo(0.02, -0.05); c.lineTo(0.2, 0.55); c.lineTo(0.0, 0.62); c.strokeStyle = INK; c.lineWidth = 0.07; c.stroke();
     c.beginPath(); c.moveTo(0.06, 0.05); c.lineTo(0.24, 0.55); c.lineTo(0.38, 0.5); c.closePath(); c.fillStyle = shade(ch.skin); c.fill();
@@ -327,6 +337,10 @@ function drawHead(c, J, ch, expr, L, detail) {
     c.closePath(); };
   cel(c, hair, ch.hair, L, { box: [-3, -4, 3, 1], hatch: false, off: [-0.35, -0.2] });
   if (detail) {
+    // feine Haarsträhnen
+    c.save(); hair(0, 0); c.clip(); c.strokeStyle = 'rgba(20,11,36,.45)'; c.lineWidth = 0.035;
+    for (let i = 0; i < 9; i++) { const x = -1.1 + i * 0.32; c.beginPath(); c.moveTo(x, -0.3); c.quadraticCurveTo(x + 0.5, -1.6, x + 1.1, -2.9); c.stroke(); }
+    c.restore();
     c.beginPath();
     if (ch.hairStyle === 'pomp') { c.moveTo(-0.3, -1.55); c.bezierCurveTo(0.3, -2.8, 1.6, -2.9, 2.05, -2.2); }
     else { c.moveTo(-0.55, -1.25); c.quadraticCurveTo(0.1, -1.55, 0.65, -1.35); }
