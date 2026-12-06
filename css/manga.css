@@ -1,34 +1,75 @@
-/* Hot Mess Arcade – gemeinsamer Manga-Look */
-:root{
-  --paper:#f3ecdf;
-  --paper2:#e9dfcc;
-  --card:#fffaf0;
-  --ink:#141210;
-  --hot:#e8351e;
-  --acid:#ffd23f;
-  --sea:#2f6fd6;
-  --teal:#1fa392;
-  --moss:#3f8f5a;
-  --shadow:4px 4px 0 var(--ink);
+/* Hot Mess Arcade – zwei Stile
+ * [data-style="pop"]  Pop-Drama: knallige Fantasiefarben, dicke Linien, Schraffur, schräge Panels
+ * [data-style="wood"] Holzschnitt: flache Pastellflächen, dünne Linien, Washi-Papier, Stempel
+ */
+:root,[data-style="pop"]{
+  --paper:#fff27a;
+  --paper2:#ffe14d;
+  --card:#fffdf2;
+  --ink:#120d1c;
+  --hot:#ff2e88;
+  --acid:#d4ff3a;
+  --cyan:#25e0ff;
+  --purple:#7b2cff;
+  --teal:#25e0ff;
+  --ok-text:#120d1c;
+  --sea:#25e0ff;
+  --bw:3px;
+  --radius:0px;
+  --shadow:5px 5px 0 var(--ink);
+  --shadow-accent:6px 6px 0 var(--purple);
   --display:"Dela Gothic One","Hiragino Sans","Hiragino Kaku Gothic ProN",Impact,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",Roboto,sans-serif;
+  --bg-image:
+    repeating-linear-gradient(-35deg,rgba(255,46,136,.20) 0 2px,transparent 2px 10px),
+    radial-gradient(rgba(18,13,28,.10) 1.2px,transparent 1.5px);
+  --bg-size:auto,7px 7px;
+  --skew:-4deg;
+}
+[data-style="wood"]{
+  --paper:#f4ead6;
+  --paper2:#eadcc0;
+  --card:#fbf5e8;
+  --ink:#2e2622;
+  --hot:#d6452b;
+  --acid:#f6d7a7;
+  --cyan:#9fc4d6;
+  --purple:#2f4a7a;
+  --teal:#6e9a7f;
+  --ok-text:#fff;
+  --sea:#2f4a7a;
+  --bw:1.5px;
+  --radius:2px;
+  --shadow:0 0 0 transparent;
+  --shadow-accent:5px 5px 0 #e3cfae;
+  --display:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
+  --body:"Hiragino Mincho ProN","Yu Mincho","Iowan Old Style",Georgia,serif;
+  --bg-image:
+    radial-gradient(ellipse at 20% 10%,rgba(214,69,43,.05),transparent 50%),
+    radial-gradient(rgba(110,85,60,.07) 1px,transparent 1.3px);
+  --bg-size:auto,5px 5px;
+  --skew:0deg;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--paper);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",Roboto,sans-serif;
-  -webkit-text-size-adjust:100%;}
-body{min-height:100dvh;
-  background-image:radial-gradient(rgba(20,18,16,.09) 1px,transparent 1.3px);
-  background-size:6px 6px;}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background-image:var(--bg-image);background-size:var(--bg-size);transition:background-color .3s}
 a{color:inherit}
 .display{font-family:var(--display);letter-spacing:.02em;font-weight:400}
-.panel{background:var(--card);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:3px}
-.tone{background-image:radial-gradient(var(--ink) 1px,transparent 1.4px);background-size:5px 5px}
+.panel{background:var(--card);border:var(--bw) solid var(--ink);box-shadow:var(--shadow);border-radius:var(--radius)}
+[data-style="wood"] .panel{box-shadow:var(--shadow-accent);outline:1px solid var(--ink);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;
-  font:700 16px/1 -apple-system,BlinkMacSystemFont,sans-serif;padding:14px 18px;
-  background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:3px;
+  font:700 16px/1.1 var(--body);padding:14px 18px;
+  background:var(--card);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--radius);
   box-shadow:var(--shadow);text-decoration:none;cursor:pointer;transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 .btn-hot{background:var(--hot);color:#fff;font-family:var(--display);font-weight:400;letter-spacing:.03em}
-.btn-acid{background:var(--acid)}
+[data-style="pop"] .btn-hot{transform:skewX(var(--skew));text-shadow:2px 2px 0 var(--ink)}
+[data-style="wood"] .btn-hot{border-radius:2px}
 .hidden{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Stil-Umschalter */
+.styleswitch{display:inline-flex;border:var(--bw) solid var(--ink);background:var(--card);box-shadow:var(--shadow);border-radius:var(--radius)}
+.styleswitch button{white-space:nowrap;font:800 12px/1 var(--body);letter-spacing:.04em;padding:9px 10px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.styleswitch button+button{border-left:var(--bw) solid var(--ink)}
+.styleswitch button.on{background:var(--ink);color:var(--paper)}
+.styleswitch button .jp{font-family:var(--display);margin-right:4px}

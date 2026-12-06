@@ -28,6 +28,16 @@ Vereinfacht, aber nach dem echten Rezept:
 Daraus wird der STP berechnet (Significant Tornado Parameter), der auch in echten Vorhersagen verwendet wird.
 Je nach STP gibt es Schäfchenwolken, ein Gewitter, eine Superzelle mit Hagel oder einen Tornado der Stärke EF0 bis EF5.
 
+## Zwei Zeichenstile
+
+Umschaltbar auf der Startseite und im Spiel, die Wahl wird gespeichert:
+
+- **Pop-Drama** – Hommage an Hirohiko Araki: knallige Fantasiefarben, dicke Konturen, Kreuzschraffur, schräge Panels, schräge Kamera, schwebende ゴゴゴ-Lautschrift
+- **Holzschnitt** – Hommage an Toshio Saeki: flache Pastellflächen, dünne Linien, Washi-Papier, Nebelbänder, Wolkenspiralen, Seigaiha-Wellen, Namensstempel
+
+Alle Figuren (Chuck Barometer, Bewohner, Kühe) sind eigene Entwürfe und werden in `js/manga.js` im Code gezeichnet.
+Bei Ereignissen (Superzelle, Bodenkontakt, erste fliegende Kuh, Combo ×5 …) poppt ein Manga-Panel auf, die Welt läuft dann in Zeitlupe.
+
 ## Technik
 
 - Reines HTML, CSS und JavaScript, ohne Build-Schritt

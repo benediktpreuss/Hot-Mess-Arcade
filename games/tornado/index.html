@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-style="pop">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#141210">
+<meta name="theme-color" content="#120d1c">
 <title>Tornado Creator · Hot Mess Arcade</title>
+<script>try{var s=localStorage.getItem('hma.style');if(s)document.documentElement.dataset.style=s}catch(e){}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Antique&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/manga.css">
 <style>
   body{overscroll-behavior:none}
@@ -37,7 +38,7 @@
   .slider output{font:800 15px/1 ui-monospace,Menlo,monospace;background:var(--ink);color:var(--acid);padding:4px 6px;border-radius:2px}
   .slider small{display:block;margin-top:4px;font-size:12px;line-height:1.35;opacity:.75}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:4px 0 0}
-  input[type=range]::-webkit-slider-runnable-track{height:10px;border:2px solid var(--ink);background:linear-gradient(90deg,var(--paper2),var(--acid));border-radius:2px}
+  input[type=range]::-webkit-slider-runnable-track{height:10px;border:2px solid var(--ink);background:linear-gradient(90deg,#fff,var(--acid));border-radius:2px}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;background:var(--hot);border:3px solid var(--ink);border-radius:50%}
   input[type=range]::-moz-range-track{height:10px;border:2px solid var(--ink);background:linear-gradient(90deg,var(--paper2),var(--acid))}
   input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--hot);border:3px solid var(--ink);border-radius:50%}
@@ -48,7 +49,7 @@
   .vals b{display:block;font:800 18px/1.1 ui-monospace,Menlo,monospace;color:var(--acid)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
   .chip{font:800 12px/1 sans-serif;padding:6px 8px;border:2px solid var(--paper);border-radius:2px}
-  .chip.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+  .chip.ok{background:var(--teal);border-color:var(--teal);color:var(--ok-text)}
   .chip.no{background:transparent;color:var(--paper);opacity:.6;text-decoration:line-through}
   .stp{display:flex;align-items:center;gap:8px;font-size:12px}
   .stpbar{flex:1;height:12px;border:2px solid var(--paper);position:relative;background:rgba(255,255,255,.08)}
@@ -56,6 +57,32 @@
   .prog{margin:10px 0 0;font-family:var(--display);font-size:18px;color:var(--acid)}
   .explain{margin:8px 0 0;font-size:11.5px;line-height:1.4;opacity:.7}
   #go{width:100%;margin-top:18px;font-size:22px;padding:18px}
+  .switchrow{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+  #rPortrait{float:right;width:104px;height:140px;margin:0 0 8px 10px;border:var(--bw) solid var(--ink);shape-outside:margin-box}
+  [data-style="pop"] #rPortrait{transform:rotate(3deg);box-shadow:4px 4px 0 var(--ink)}
+  [data-style="wood"] #rPortrait{outline:1px solid var(--ink);outline-offset:3px}
+  /* Holzschnitt-Anpassungen */
+  [data-style="wood"] .topbar .jp{color:var(--hot);-webkit-text-stroke:0}
+  [data-style="wood"] .back,[data-style="wood"] .chipbtn{box-shadow:none;border-width:1px}
+  [data-style="wood"] .readout{background:#2f4a7a;border:1px solid var(--ink);box-shadow:5px 5px 0 #e3cfae;color:#fbf5e8}
+  [data-style="wood"] .readout .vals b,[data-style="wood"] .prog{color:#f6d7a7}
+  [data-style="wood"] .slider output{background:var(--hot);color:#fff}
+  [data-style="wood"] input[type=range]::-webkit-slider-runnable-track{border-width:1px;height:6px;background:linear-gradient(90deg,#efe0b5,#f3c9c4)}
+  [data-style="wood"] input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px;border-width:1.5px;border-radius:3px;background:var(--hot)}
+  [data-style="wood"] .score{color:var(--ink);-webkit-text-stroke:0;text-shadow:2px 2px 0 #fbf5e8,-2px -2px 0 #fbf5e8,2px -2px 0 #fbf5e8,-2px 2px 0 #fbf5e8}
+  [data-style="wood"] .combo{background:var(--hot);border-width:1px}
+  [data-style="wood"] .ef,[data-style="wood"] .icon-btn,[data-style="wood"] .caption{box-shadow:none;border-width:1.5px}
+  [data-style="wood"] .caption{outline:1px solid var(--ink);outline-offset:-5px;padding:12px 14px}
+  [data-style="wood"] .caption b{background:var(--hot)}
+  [data-style="wood"] .fast{box-shadow:none;border-width:1px;background:#fbf5e8}
+  [data-style="wood"] .phase{background:#2f4a7a}
+  [data-style="wood"] .r-score{background:#f3c9c4;border-width:1px}
+  [data-style="wood"] .r-fact{background:#2f4a7a;color:#fbf5e8;border-width:1px}
+  [data-style="wood"] .r-fact b{color:#f6d7a7}
+  [data-style="wood"] .r-tip{background:#cfe3c4;border-width:1px}
+  [data-style="pop"] .topbar h1{text-shadow:2px 2px 0 var(--hot)}
+  [data-style="pop"] .caption{transform:rotate(-.6deg)}
+  [data-style="pop"] .r-fact{box-shadow:4px 4px 0 var(--hot)}
 
   #sim{position:fixed;inset:0;background:#e9dfc6;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
   #world{position:absolute;inset:0;display:block}
@@ -106,6 +133,12 @@
     <a class="back" href="../../">← Arcade</a>
     <h1>Tornado Creator</h1>
     <span class="jp">ゴゴゴ</span>
+  </div>
+  <div class="switchrow">
+    <div class="styleswitch" role="group" aria-label="Zeichenstil">
+      <button data-set-style="pop"><span class="jp">劇</span>Pop-Drama</button>
+      <button data-set-style="wood"><span class="jp">版</span>Holzschnitt</button>
+    </div>
   </div>
   <p class="lead">Du bist das Wetter. Stell die Zutaten ein, tippe auf die Karte und starte. Danach hast du nichts mehr zu sagen, ab da macht die Physik den Rest.</p>
 
@@ -170,6 +203,7 @@
 <div class="overlay hidden" id="result">
   <div class="result panel">
     <div class="r-sfx display" id="rSfx">ドーン</div>
+    <canvas id="rPortrait" aria-hidden="true"></canvas>
     <h2 class="display" id="rTitle"></h2>
     <p class="sub" id="rSub"></p>
     <div class="r-score"><span>Punkte</span><b class="display" id="rScore">0</b><small id="rBest"></small></div>
@@ -185,6 +219,7 @@
   </div>
 </div>
 
+<script src="../../js/manga.js"></script>
 <script src="tornado.js"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>{});}</script>
 </body>

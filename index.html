@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-style="pop">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,67 +7,123 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hot Mess">
-<meta name="theme-color" content="#141210">
+<meta name="theme-color" content="#120d1c">
 <meta name="description" content="Hot Mess Arcade – Minispiele über Extremwetter im Klimawandel. Brutal ehrlich, ziemlich albern, mit Botschaft.">
 <title>Hot Mess Arcade</title>
+<script>try{var s=localStorage.getItem('hma.style');if(s)document.documentElement.dataset.style=s}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Antique&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/manga.css">
 <style>
-  .wrap{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px)}
-  .hero{position:relative;overflow:hidden;padding:34px 18px 26px;text-align:center;background:var(--ink);color:var(--paper);
-    border:3px solid var(--ink);box-shadow:6px 6px 0 var(--hot);border-radius:3px}
-  .hero::before{content:"";position:absolute;inset:-60%;
-    background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(243,236,223,.16) 0deg 1.2deg,transparent 1.2deg 7deg);
-    animation:spin 60s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .hero>*{position:relative}
-  .kicker{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
-  .hero h1{margin:0;font-size:clamp(44px,14vw,92px);line-height:.92;color:var(--acid);
-    -webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--hot)}
-  .hero h1 span{color:#fff;display:inline-block;transform:rotate(-3deg)}
-  .hero .jp{position:absolute;right:10px;top:8px;font-family:var(--display);font-size:22px;color:var(--hot);writing-mode:vertical-rl;opacity:.9}
-  .sub{margin:14px auto 0;max-width:30em;font-size:15px;line-height:1.45}
-  .intro{margin:22px 4px 10px;font-size:15px;line-height:1.5}
-  .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:8px}
+  .wrap{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .logo{font-family:var(--display);font-size:14px;line-height:1.05;max-width:7.5em}
+  .hero{position:relative;overflow:hidden;height:min(108vw,470px);border:var(--bw) solid var(--ink)}
+  #heroCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero .txt{position:absolute;left:14px;right:14px;bottom:14px}
+  .hero h1{margin:0;font-family:var(--display);font-weight:400;line-height:.9}
+  .hero .sub{display:inline-block;margin:10px 0 0;font-size:14px;line-height:1.4;padding:6px 9px}
+  .intro{margin:22px 4px 12px;font-size:15px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:8px}
   @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
-  .card{position:relative;display:block;min-height:150px;padding:16px 16px 14px;text-decoration:none;color:var(--ink);
-    overflow:hidden;transition:transform .12s}
-  .card:nth-child(odd){transform:rotate(-.6deg)}
-  .card:nth-child(even){transform:rotate(.7deg)}
-  .card:active{transform:scale(.98)}
-  .card .sfx{position:absolute;right:-6px;bottom:-14px;font-family:var(--display);font-size:64px;line-height:1;
-    color:transparent;-webkit-text-stroke:1.5px rgba(20,18,16,.22);white-space:nowrap;pointer-events:none}
-  .card .no{font-family:var(--display);font-size:13px;color:var(--hot)}
-  .card h2{margin:4px 0 6px;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05}
-  .card p{margin:0;max-width:85%;font-size:14px;line-height:1.4;position:relative}
-  .badge{position:absolute;top:12px;right:12px;font:800 11px/1 sans-serif;letter-spacing:.08em;padding:6px 8px;border:2px solid var(--ink);border-radius:2px;background:#fff}
-  .card.live{background:var(--acid)}
-  .card.live .badge{background:var(--hot);color:#fff}
-  .card.soon{background-color:var(--card);background-image:radial-gradient(rgba(20,18,16,.13) 1px,transparent 1.4px);background-size:5px 5px}
-  .card.soon h2,.card.soon p{opacity:.75}
-  .best{display:inline-block;margin-top:10px;font:700 12px/1 sans-serif;padding:5px 7px;background:var(--ink);color:var(--acid);border-radius:2px}
-  footer{margin:34px 4px 0;font-size:13px;line-height:1.55;opacity:.85}
+  .card{position:relative;display:block;min-height:150px;padding:16px 16px 16px;text-decoration:none;color:var(--ink);overflow:hidden}
+  .card .sfx{position:absolute;pointer-events:none;font-family:var(--display);line-height:1;white-space:nowrap}
+  .card .no{font-family:var(--display);font-size:13px}
+  .card h2{margin:4px 0 6px;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05;position:relative}
+  .card p{margin:0;max-width:80%;font-size:14px;line-height:1.45;position:relative}
+  .badge{position:absolute;top:12px;right:12px;z-index:2}
+  .best{display:inline-block;margin-top:10px;font:700 12px/1 var(--body);padding:5px 7px;background:var(--ink);color:var(--acid);position:relative}
+  footer{margin:34px 4px 0;font-size:13px;line-height:1.6}
   footer b{font-family:var(--display);font-weight:400}
+
+  /* ---------- POP-DRAMA ---------- */
+  [data-style="pop"] .logo{color:var(--ink);text-shadow:2px 2px 0 var(--hot)}
+  [data-style="pop"] .hero{box-shadow:7px 7px 0 var(--ink);clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+  [data-style="pop"] .hero h1{font-size:clamp(48px,15vw,96px);color:var(--acid);-webkit-text-stroke:2.5px var(--ink);text-shadow:5px 5px 0 var(--hot),9px 9px 0 var(--ink);transform:rotate(-4deg);transform-origin:left bottom}
+  [data-style="pop"] .hero h1 span{color:#fff;display:inline-block;transform:translateX(18px)}
+  [data-style="pop"] .hero .txt{bottom:34px}
+  [data-style="pop"] .hero .sub{background:var(--ink);color:var(--acid);font-weight:800;transform:skewX(-8deg)}
+  [data-style="pop"] .intro{font-weight:600;background:var(--card);border:3px solid var(--ink);padding:12px 14px;box-shadow:5px 5px 0 var(--purple)}
+  [data-style="pop"] .card{border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);clip-path:polygon(0 0,100% 4%,100% 100%,0 96%);padding:22px 16px}
+  [data-style="pop"] .card:nth-child(2n){clip-path:polygon(0 4%,100% 0,100% 96%,0 100%)}
+  [data-style="pop"] .card::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-55deg,rgba(18,13,28,.16) 0 1.5px,transparent 1.5px 7px);mask:linear-gradient(110deg,transparent 45%,#000 75%);-webkit-mask:linear-gradient(110deg,transparent 45%,#000 75%)}
+  [data-style="pop"] .card:nth-child(1){background:var(--acid)}
+  [data-style="pop"] .card:nth-child(2){background:var(--cyan)}
+  [data-style="pop"] .card:nth-child(3){background:#ff9be0}
+  [data-style="pop"] .card:nth-child(4){background:#b98cff}
+  [data-style="pop"] .card:nth-child(5){background:#ff9a6b}
+  [data-style="pop"] .card:nth-child(6){background:#7ff0c8}
+  [data-style="pop"] .card:nth-child(7){background:#ffd84a}
+  [data-style="pop"] .card .sfx{right:-6px;bottom:-12px;font-size:70px;color:transparent;-webkit-text-stroke:2px rgba(18,13,28,.35);transform:rotate(-8deg)}
+  [data-style="pop"] .card .no{color:var(--ink);background:#fff;padding:2px 6px;border:2px solid var(--ink);position:relative}
+  [data-style="pop"] .card h2{font-size:26px;text-shadow:2px 2px 0 #fff}
+  [data-style="pop"] .card p{font-weight:600}
+  [data-style="pop"] .badge{font:900 12px/1 var(--body);letter-spacing:.08em;padding:7px 9px;border:3px solid var(--ink);background:#fff;transform:rotate(4deg)}
+  [data-style="pop"] .card.live .badge{background:var(--hot);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+  [data-style="pop"] .card.soon h2,[data-style="pop"] .card.soon p{opacity:.85}
+  [data-style="pop"] footer{background:var(--ink);color:var(--paper);padding:14px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--hot)}
+  [data-style="pop"] footer b{color:var(--acid)}
+  [data-style="pop"] .card .wood-only,[data-style="pop"] .hero .wood-only{display:none}
+
+  /* ---------- HOLZSCHNITT ---------- */
+  [data-style="wood"] .logo{letter-spacing:.12em}
+  [data-style="wood"] .hero{outline:1px solid var(--ink);outline-offset:4px;margin:6px}
+  [data-style="wood"] .hero h1{font-size:clamp(42px,12.5vw,80px);color:var(--ink);letter-spacing:.04em}
+  [data-style="wood"] .hero h1 span{color:var(--hot)}
+  [data-style="wood"] .hero .sub{background:var(--card);border:1px solid var(--ink)}
+  [data-style="wood"] .hero .vert{position:absolute;right:16px;top:16px;writing-mode:vertical-rl;font-family:var(--display);font-size:20px;letter-spacing:.3em;color:var(--ink)}
+  [data-style="wood"] .hero .stamp{position:absolute;left:14px;top:14px}
+  [data-style="wood"] .stamp{display:inline-grid;place-items:center;width:54px;height:54px;border:2.5px solid var(--hot);color:var(--hot);font-family:var(--display);font-size:24px;border-radius:4px;transform:rotate(-6deg);background:rgba(251,245,232,.6)}
+  [data-style="wood"] .card{border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px;box-shadow:5px 5px 0 #e3cfae;padding:20px 20px 18px}
+  [data-style="wood"] .card:nth-child(1){background:#f3c9c4}
+  [data-style="wood"] .card:nth-child(2){background:#efe0b5}
+  [data-style="wood"] .card:nth-child(3){background:#c9dbe3}
+  [data-style="wood"] .card:nth-child(4){background:#cfe3c4}
+  [data-style="wood"] .card:nth-child(5){background:#e7d3e8}
+  [data-style="wood"] .card:nth-child(6){background:#e6ecef}
+  [data-style="wood"] .card:nth-child(7){background:#f6d7a7}
+  [data-style="wood"] .card .sfx{right:14px;top:44px;writing-mode:vertical-rl;font-size:22px;color:var(--hot);letter-spacing:.1em;opacity:.85}
+  [data-style="wood"] .card .no{color:var(--hot);letter-spacing:.1em}
+  [data-style="wood"] .card p{max-width:78%}
+  [data-style="wood"] .badge{font:400 11px/1 var(--display);letter-spacing:.12em;padding:6px 8px;border:1px solid var(--ink);background:var(--card)}
+  [data-style="wood"] .card.live .badge{background:var(--hot);color:#fff;border-color:var(--hot)}
+  [data-style="wood"] .card .stamp{position:absolute;right:16px;bottom:14px;width:40px;height:40px;font-size:17px}
+  [data-style="wood"] .intro{font-size:15.5px}
+  [data-style="wood"] footer{border-top:1px solid var(--ink);padding-top:14px}
+  [data-style="wood"] .best{background:var(--hot);color:#fff}
+  .wood-only{display:none}
+  [data-style="wood"] .wood-only{display:revert}
+  [data-style="wood"] .stamp.wood-only{display:inline-grid}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="bar">
+    <span class="logo">HOT MESS ARCADE</span>
+    <div class="styleswitch" role="group" aria-label="Zeichenstil">
+      <button data-set-style="pop"><span class="jp">劇</span>Pop-Drama</button>
+      <button data-set-style="wood"><span class="jp">版</span>Holzschnitt</button>
+    </div>
+  </div>
+
   <header class="hero">
-    <span class="jp">あつい！</span>
-    <p class="kicker">Extremwetter-Minispiele</p>
-    <h1 class="display">HOT MESS<br><span>ARCADE</span></h1>
-    <p class="sub">Die Welt brennt. Du lachst. Dann denkst du kurz nach.</p>
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <span class="vert wood-only">あつい世界</span>
+    <div class="txt">
+      <h1>HOT MESS<br><span>ARCADE</span></h1>
+      <p class="sub">Die Welt brennt. Du lachst. Dann denkst du kurz nach.</p>
+    </div>
+    <span class="stamp wood-only">熱</span>
   </header>
 
   <p class="intro">Sieben kleine Katastrophen, alle frei erfunden, aber mit echter Physik dahinter. Niemand stirbt, es gibt nur ruinierte Frisuren. Nach jeder Runde gibt's einen ehrlichen Fakt und einen Tipp, was wirklich hilft.</p>
 
   <main class="grid">
-    <a class="card panel live" href="games/tornado/">
+    <a class="card live" href="games/tornado/">
       <span class="badge">SPIELEN</span>
       <span class="no">#01</span>
       <h2>Tornado Creator</h2>
@@ -75,42 +131,42 @@
       <span class="best hidden" id="best-tornado"></span>
       <span class="sfx">ゴゴゴゴ</span>
     </a>
-    <div class="card panel soon">
+    <div class="card soon">
       <span class="badge">BALD</span>
       <span class="no">#02</span>
       <h2>Hitzeturm-Escape</h2>
       <p>42 °C, Stromausfall, die Aufzüge streiken. Treppenhaus runter, bevor der Kühlschrank schmilzt.</p>
       <span class="sfx">ジリジリ</span>
     </div>
-    <div class="card panel soon">
+    <div class="card soon">
       <span class="badge">BALD</span>
       <span class="no">#03</span>
       <h2>Tsunami Wave Rider</h2>
       <p>Eine Küstenstadt, ein Surfbrett, eine sehr große Welle. Surf zur Anhöhe, nicht zum Strand.</p>
       <span class="sfx">ザバーン</span>
     </div>
-    <div class="card panel soon">
+    <div class="card soon">
       <span class="badge">BALD</span>
       <span class="no">#04</span>
       <h2>Flut im Tal</h2>
       <p>Helikopter-Perspektive über einem engen Mittelgebirgstal. Nach dem Starkregen kommt das Wasser schneller, als irgendwer dachte.</p>
       <span class="sfx">ドドドド</span>
     </div>
-    <div class="card panel soon">
+    <div class="card soon">
       <span class="badge">BALD</span>
       <span class="no">#05</span>
       <h2>Hangrutsch-Escape</h2>
       <p>Monsun im Hochgebirge. Der Hang ist satt und der Bergpfad wird zur Rutsche.</p>
       <span class="sfx">ズズズズ</span>
     </div>
-    <div class="card panel soon">
+    <div class="card soon">
       <span class="badge">BALD</span>
       <span class="no">#06</span>
       <h2>Lawinen-Escape</h2>
       <p>Erst Regen auf Schnee, dann Frost. Ski an und weg hier.</p>
       <span class="sfx">ゴロゴロ</span>
     </div>
-    <div class="card panel soon">
+    <div class="card soon">
       <span class="badge">BALD</span>
       <span class="no">#07</span>
       <h2>Super Extreme Space Jump</h2>
@@ -121,15 +177,61 @@
 
   <footer>
     <b>Kleingedrucktes:</b> Alle Orte und Figuren sind erfunden. Der Klimawandel leider nicht.<br>
-    Bei echtem Unwetter helfen die WarnWetter-App (vom DWD, dem Deutschen Wetterdienst) und die Warn-App NINA.
+    Bei echtem Unwetter helfen die WarnWetter-App (vom DWD, dem Deutschen Wetterdienst) und die Warn-App NINA.<br>
+    Die zwei Zeichenstile sind Hommagen an den Manga-Look von Hirohiko Araki (Pop-Drama) und Toshio Saeki (Holzschnitt).
   </footer>
 </div>
+<script src="js/manga.js"></script>
 <script>
+(function(){
   try{
     const b = JSON.parse(localStorage.getItem('hma.tornado.best')||'0');
     if(b>0){const el=document.getElementById('best-tornado'); el.textContent='Rekord: '+b.toLocaleString('de-DE')+' Punkte'; el.classList.remove('hidden');}
   }catch(e){}
+  const cv = document.getElementById('heroCanvas'), c = cv.getContext('2d');
+  let t0 = performance.now();
+  function size(){ const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio||1, 2.5); cv.width = r.width*d; cv.height = r.height*d; c.setTransform(d,0,0,d,0,0); return r; }
+  function draw(now){
+    const r = cv.getBoundingClientRect(), W = r.width, H = r.height, t = (now - t0)/1000;
+    const st = HMA.style, P = HMA.PAL[st];
+    c.clearRect(0,0,W,H);
+    if(st === 'pop'){
+      c.fillStyle = P.purple; c.fillRect(0,0,W,H);
+      const cx = W*0.62, cy = H*0.3;
+      for(let i=0;i<46;i++){ const a = i/46*6.283 + t*0.05; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(a)*W*1.5, cy+Math.sin(a)*W*1.5); c.lineTo(cx+Math.cos(a+0.06)*W*1.5, cy+Math.sin(a+0.06)*W*1.5); c.closePath(); c.fillStyle = i%2? '#9d5cff' : P.purple; c.fill(); }
+      c.save(); c.beginPath(); c.rect(0,H*0.55,W,H); c.clip(); HMA.hatchRect(c,0,H*0.5,W,H,6,-0.9,'rgba(18,13,28,.35)',1.5); c.restore();
+      // schwebende Lautschrift
+      c.font = `${Math.round(W*0.085)}px ${P.fontDisplay}`; c.textAlign='center'; c.lineJoin='round';
+      [['ゴ',0.12,0.16],['ゴ',0.2,0.3],['ゴ',0.1,0.42],['ゴ',0.22,0.54]].forEach(([ch,x,y],i)=>{ const yy = H*y + Math.sin(t*3+i)*3; c.lineWidth=6; c.strokeStyle=P.ink; c.strokeText(ch,W*x,yy); c.fillStyle=P.acid; c.fillText(ch,W*x,yy); });
+      // Tornado-Silhouette
+      c.save(); c.translate(W*0.93,H*0.02);
+      c.beginPath(); c.moveTo(-W*0.12,0); c.lineTo(W*0.1,0); c.quadraticCurveTo(0,H*0.3,-W*0.02,H*0.62); c.quadraticCurveTo(-W*0.05,H*0.3,-W*0.12,0); c.closePath(); c.fillStyle=P.hot; c.fill(); c.lineWidth=3; c.strokeStyle=P.ink; c.stroke();
+      c.save(); c.clip(); HMA.hatchRect(c,-W*0.15,0,W*0.12,H*0.7,5,0.2,'rgba(18,13,28,.55)',1.4); c.restore(); c.restore();
+      HMA.drawFigure(c,{pose:'point',x:W*0.4,y:H*1.22,h:H*1.12,style:'pop',expr:'shock'});
+      HMA.drawCow(c, W*0.84 + Math.sin(t*1.3)*6, H*0.36 + Math.cos(t*1.7)*5, W*0.065, 'pop', -0.5 + Math.sin(t*2)*0.15);
+    } else {
+      c.fillStyle = '#f2e3cc'; c.fillRect(0,0,W,H);
+      // Nebelbänder (Ukiyo-e)
+      c.fillStyle = 'rgba(242,184,176,.55)';
+      [[0.05,0.14,0.55],[0.45,0.34,0.6],[-0.1,0.6,0.5]].forEach(([x,y,w],i)=>{ const xx = W*x + Math.sin(t*0.3+i)*8; c.beginPath(); c.roundRect ? c.roundRect(xx,H*y,W*w,H*0.06,H*0.03) : c.rect(xx,H*y,W*w,H*0.06); c.fill(); });
+      // Wolken mit Spiralen
+      for(const [x,y,r] of [[0.63,0.18,0.08],[0.74,0.22,0.06],[0.54,0.24,0.06]]){ c.beginPath(); c.arc(W*x,H*y,W*r,0,6.283); c.fillStyle='#e9e4ea'; c.fill(); c.lineWidth=1.2; c.strokeStyle=P.ink; c.stroke(); HMA.curl(c,W*x,H*y,W*r*0.6,P.ink,1); }
+      // Rüssel flach mit Spiralen
+      c.beginPath(); c.moveTo(W*0.54,H*0.28); c.lineTo(W*0.76,H*0.28); c.quadraticCurveTo(W*0.7,H*0.5,W*0.68,H*0.72); c.lineTo(W*0.65,H*0.72); c.quadraticCurveTo(W*0.62,H*0.5,W*0.54,H*0.28); c.closePath();
+      c.fillStyle='#b9b3c4'; c.fill(); c.lineWidth=1.2; c.strokeStyle=P.ink; c.stroke();
+      for(let k=0;k<6;k++){ const yy=H*(0.33+k*0.065), w=W*(0.1-k*0.012); c.beginPath(); c.ellipse(W*(0.655+k*0.004),yy,w,H*0.012,0,0.2,Math.PI-0.2); c.lineWidth=1; c.stroke(); }
+      // Seigaiha-Boden
+      HMA.seigaiha(c,0,H*0.74,W,H*0.3,W*0.045,'#2f4a7a',1.1,'#c9dbe3');
+      HMA.drawCow(c, W*0.8 + Math.sin(t*1.1)*4, H*0.56 + Math.cos(t*1.4)*3, W*0.05, 'wood', 0.6, 'calm');
+      HMA.drawFigure(c,{pose:'calm',x:W*0.3,y:H*1.12,h:H*1.05,style:'wood',expr:'calm'});
+    }
+    requestAnimationFrame(draw);
+  }
+  size(); addEventListener('resize', size);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{});
+  requestAnimationFrame(draw);
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+})();
 </script>
 </body>
 </html>
