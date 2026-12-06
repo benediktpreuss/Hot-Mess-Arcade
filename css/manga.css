@@ -1,75 +1,74 @@
-/* Hot Mess Arcade – zwei Stile
- * [data-style="pop"]  Pop-Drama: knallige Fantasiefarben, dicke Linien, Schraffur, schräge Panels
- * [data-style="wood"] Holzschnitt: flache Pastellflächen, dünne Linien, Washi-Papier, Stempel
+/* Hot Mess Arcade – Designsystem „Pop-Drama × iOS“
+ * Dunkle iOS-Oberfläche (OLED-schwarz, Glas, SF-Schrift, große Titel, Kapsel-Buttons)
+ * trifft knallige Pop-Drama-Kunst (Neonfarben, Tusche, Schraffur, ゴゴゴ).
  */
-:root,[data-style="pop"]{
-  --paper:#fff27a;
-  --paper2:#ffe14d;
-  --card:#fffdf2;
-  --ink:#120d1c;
+:root{
+  color-scheme:dark;
+  --bg:#0c0818;
+  --bg2:#150e29;
+  --surface:rgba(255,255,255,.07);
+  --surface2:rgba(255,255,255,.11);
+  --sep:rgba(255,255,255,.10);
+  --label:#ffffff;
+  --label2:rgba(235,235,245,.64);
+  --label3:rgba(235,235,245,.38);
+  --ink:#140b24;
   --hot:#ff2e88;
   --acid:#d4ff3a;
   --cyan:#25e0ff;
-  --purple:#7b2cff;
-  --teal:#25e0ff;
-  --ok-text:#120d1c;
-  --sea:#25e0ff;
-  --bw:3px;
-  --radius:0px;
-  --shadow:5px 5px 0 var(--ink);
-  --shadow-accent:6px 6px 0 var(--purple);
-  --display:"Dela Gothic One","Hiragino Sans","Hiragino Kaku Gothic ProN",Impact,sans-serif;
-  --body:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",Roboto,sans-serif;
-  --bg-image:
-    repeating-linear-gradient(-35deg,rgba(255,46,136,.20) 0 2px,transparent 2px 10px),
-    radial-gradient(rgba(18,13,28,.10) 1.2px,transparent 1.5px);
-  --bg-size:auto,7px 7px;
-  --skew:-4deg;
-}
-[data-style="wood"]{
-  --paper:#f4ead6;
-  --paper2:#eadcc0;
-  --card:#fbf5e8;
-  --ink:#2e2622;
-  --hot:#d6452b;
-  --acid:#f6d7a7;
-  --cyan:#9fc4d6;
-  --purple:#2f4a7a;
-  --teal:#6e9a7f;
-  --ok-text:#fff;
-  --sea:#2f4a7a;
-  --bw:1.5px;
-  --radius:2px;
-  --shadow:0 0 0 transparent;
-  --shadow-accent:5px 5px 0 #e3cfae;
-  --display:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
-  --body:"Hiragino Mincho ProN","Yu Mincho","Iowan Old Style",Georgia,serif;
-  --bg-image:
-    radial-gradient(ellipse at 20% 10%,rgba(214,69,43,.05),transparent 50%),
-    radial-gradient(rgba(110,85,60,.07) 1px,transparent 1.3px);
-  --bg-size:auto,5px 5px;
-  --skew:0deg;
+  --purple:#8b5cff;
+  --orange:#ff7a1a;
+  --gold:#ffd84a;
+  --green:#30d158;
+  --r-card:22px;
+  --r-group:14px;
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  --sf-d:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  --display:"Dela Gothic One","Hiragino Sans",Impact,sans-serif;
+  --spring:cubic-bezier(.2,1.25,.35,1);
+  --safe-t:env(safe-area-inset-top);
+  --safe-b:env(safe-area-inset-bottom);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);-webkit-text-size-adjust:100%}
-body{min-height:100dvh;background-image:var(--bg-image);background-size:var(--bg-size);transition:background-color .3s}
-a{color:inherit}
-.display{font-family:var(--display);letter-spacing:.02em;font-weight:400}
-.panel{background:var(--card);border:var(--bw) solid var(--ink);box-shadow:var(--shadow);border-radius:var(--radius)}
-[data-style="wood"] .panel{box-shadow:var(--shadow-accent);outline:1px solid var(--ink);outline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;
-  font:700 16px/1.1 var(--body);padding:14px 18px;
-  background:var(--card);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:var(--radius);
-  box-shadow:var(--shadow);text-decoration:none;cursor:pointer;transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.btn-hot{background:var(--hot);color:#fff;font-family:var(--display);font-weight:400;letter-spacing:.03em}
-[data-style="pop"] .btn-hot{transform:skewX(var(--skew));text-shadow:2px 2px 0 var(--ink)}
-[data-style="wood"] .btn-hot{border-radius:2px}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--label);font-family:var(--sf);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.35;letter-spacing:-.01em}
+body{min-height:100dvh;background:
+  radial-gradient(120% 60% at 85% -10%,rgba(139,92,255,.30),transparent 60%),
+  radial-gradient(90% 50% at -10% 30%,rgba(255,46,136,.16),transparent 60%),
+  var(--bg)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
 .hidden{display:none!important}
+.display{font-family:var(--display);font-weight:400;letter-spacing:.01em}
 
-/* Stil-Umschalter */
-.styleswitch{display:inline-flex;border:var(--bw) solid var(--ink);background:var(--card);box-shadow:var(--shadow);border-radius:var(--radius)}
-.styleswitch button{white-space:nowrap;font:800 12px/1 var(--body);letter-spacing:.04em;padding:9px 10px;border:0;background:transparent;color:var(--ink);cursor:pointer}
-.styleswitch button+button{border-left:var(--bw) solid var(--ink)}
-.styleswitch button.on{background:var(--ink);color:var(--paper)}
-.styleswitch button .jp{font-family:var(--display);margin-right:4px}
+/* Navigationsleiste mit Glas, wird beim Scrollen fest */
+.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  height:calc(var(--safe-t) + 44px);padding:var(--safe-t) 16px 0;transition:background .25s,border-color .25s;border-bottom:.5px solid transparent}
+.navbar.solid{background:rgba(12,8,24,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom-color:var(--sep)}
+.navbar .ttl{position:absolute;left:50%;transform:translateX(-50%);font:600 17px/1 var(--sf);opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
+.navbar.solid .ttl{opacity:1}
+.navback{display:inline-flex;align-items:center;gap:3px;min-height:44px;color:var(--hot);font-size:17px;padding-right:8px}
+.navback svg{width:12px;height:20px}
+.largetitle{margin:2px 16px 4px;font:800 34px/1.12 var(--sf-d);letter-spacing:.005em}
+.eyebrow{margin:0 16px;font:600 13px/1.3 var(--sf);letter-spacing:.02em;text-transform:uppercase;color:var(--label2)}
+
+/* Buttons */
+.btn{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 22px;
+  border:0;border-radius:14px;background:var(--surface2);color:var(--label);font:600 17px/1 var(--sf);cursor:pointer;
+  transition:transform .25s var(--spring),opacity .2s,background .2s;user-select:none;-webkit-user-select:none}
+.btn:active{transform:scale(.96);opacity:.85}
+.btn-hot{background:linear-gradient(135deg,#ff5aa3,#ff2e88 45%,#b51fff);color:#fff;box-shadow:0 10px 28px -10px rgba(255,46,136,.8)}
+.btn-get{display:inline-flex;align-items:center;justify-content:center;min-height:30px;min-width:76px;padding:0 16px;border-radius:999px;font:700 15px/1 var(--sf);background:var(--surface2);color:var(--hot)}
+.btn-get.on{background:#fff;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;font:600 13px/1 var(--sf);background:var(--surface);color:var(--label2)}
+
+/* Gruppierte Listen wie in den iOS-Einstellungen */
+.group{margin:0 16px;border-radius:var(--r-group);background:var(--surface);overflow:hidden}
+.group-h{margin:28px 32px 7px;font:400 13px/1.3 var(--sf);text-transform:uppercase;letter-spacing:.02em;color:var(--label2)}
+.group-f{margin:7px 32px 0;font:400 13px/1.38 var(--sf);color:var(--label2)}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:11px 16px}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row.inset+.row.inset::before{left:88px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

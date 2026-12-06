@@ -1,5 +1,5 @@
 // Hot Mess Arcade – Service Worker: erst Netz, sonst Cache (damit Updates sofort ankommen)
-const CACHE = 'hma-v2';
+const CACHE = 'hma-v3';
 const ASSETS = [
   './', './index.html', './css/manga.css', './js/manga.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
