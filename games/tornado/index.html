@@ -36,6 +36,12 @@
   .maphint{padding:12px 16px;font:500 15px/1.35 var(--sf);background:#1c1236;transition:background .2s}
   .maphint.warn{background:rgba(255,46,136,.88)}
 
+  /* Segment-Steuerung wie in iOS */
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:0 16px;padding:2px;border-radius:10px;background:rgba(118,118,128,.24)}
+  .seg button{min-height:34px;border:0;border-radius:8px;background:transparent;font:600 13px/1 var(--sf);color:var(--label);cursor:pointer;transition:background .2s,transform .25s var(--spring)}
+  .seg button:active{transform:scale(.95)}
+  .seg button.on{background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+
   /* Regler wie in iOS */
   .slider{padding:12px 16px 14px}
   .slider label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:400 17px/1.25 var(--sf)}
@@ -81,7 +87,7 @@
   .score{font:400 24px/1 var(--display);color:var(--acid);font-variant-numeric:tabular-nums}
   .combo{font:800 12px/1 var(--sf);color:#fff;background:var(--hot);border-radius:999px;padding:5px 8px}
   .combo:empty{display:none}
-  .hud-r{display:flex;gap:8px;align-items:center;pointer-events:auto}
+  .hud-r,.hud-l{display:flex;gap:8px;align-items:center;pointer-events:auto}
   .ef{font:400 18px/1 var(--display);min-width:44px;justify-content:center}
   .ef.hot{background:linear-gradient(135deg,#ff5aa3,#b51fff)}
   .icon-btn{width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer}
@@ -116,10 +122,12 @@
   .r-score b{display:block;margin-top:4px;font:400 34px/1 var(--display);color:var(--acid);font-variant-numeric:tabular-nums}
   .r-score small{font:600 13px/1 var(--sf);color:var(--label2);padding:7px 11px;border-radius:999px;background:var(--surface)}
   .r-score small.new{background:var(--acid);color:var(--ink)}
-  .r-stats{list-style:none;margin:0;padding:0}
-  .r-stats li{display:flex;justify-content:space-between;padding:11px 16px;font:400 16px/1.25 var(--sf)}
-  .r-stats li+li{border-top:.5px solid var(--sep)}
-  .r-stats li b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--label2)}
+  .r-stats{list-style:none;margin:0 16px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .r-stats li{display:flex;flex-direction:column-reverse;gap:3px;padding:11px 12px;border-radius:14px;background:var(--surface);font:400 12px/1.2 var(--sf);color:var(--label2)}
+  .r-stats li b{font:700 22px/1 var(--round);font-variant-numeric:tabular-nums;color:var(--label)}
+  .r-stats li:last-child b{color:var(--green)}
+  .r-stats li:last-child:nth-child(3n+1){grid-column:1/-1}
+  .r-stats li:last-child:nth-child(3n+2){grid-column:span 2}
   .r-why{margin:12px 16px 0;padding:12px 16px;border-radius:var(--r-group);background:rgba(255,159,10,.14);font:400 14px/1.45 var(--sf)}
   .r-why:empty{display:none}
   .r-why h4{margin:0 0 4px;font:600 15px/1.3 var(--sf);color:#ffb340}
@@ -130,9 +138,12 @@
   .r-fact h4{color:var(--cyan)}
   .r-tip{background:rgba(48,209,88,.14)}
   .r-tip h4{color:#7ef0a0}
+  .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;border:0;border-radius:14px;background:var(--surface2);color:var(--label);font:600 13px/1 var(--sf);cursor:pointer;transition:transform .25s var(--spring),opacity .2s}
+  .act:active{transform:scale(.95);opacity:.85}
+  .act svg{width:22px;height:22px;color:var(--hot)}
   .r-btns{position:sticky;bottom:calc(-1 * var(--safe-b) - 16px);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0;padding:12px 16px calc(var(--safe-b) + 16px);
     background:linear-gradient(rgba(28,20,48,0),rgba(28,20,48,.92) 22%);}
-  .r-btns .btn{padding:0 10px;font-size:16px}
   .r-btns .btn-hot{grid-column:1/-1;min-height:54px;font-size:18px;font-weight:700;border-radius:16px}
 </style>
 </head>
@@ -151,6 +162,14 @@
     <canvas id="map" aria-label="Karte: Rocky Mountains, Great Plains und Golf von Mexiko"></canvas>
     <div class="maptools"><button class="chipbtn glass" id="risk" aria-pressed="false"><i></i>Risikokarte</button></div>
     <div class="maphint" id="maphint">Tippe auf die Karte: Hier soll's losgehen.</div>
+  </div>
+
+  <h3 class="group-h">Schnellstart</h3>
+  <div class="seg" id="presets" role="group" aria-label="Wetter-Rezepte">
+    <button data-preset="classic">Klassiker</button>
+    <button data-preset="monster">Monster</button>
+    <button data-preset="meh">Laue Luft</button>
+    <button data-preset="random">Zufall</button>
   </div>
 
   <h3 class="group-h">Zutaten</h3>
@@ -197,7 +216,8 @@
 <section id="sim" class="hidden" aria-live="polite">
   <canvas id="world"></canvas>
   <div class="hud">
-    <div class="cap glass"><span class="score" id="score">0</span><span class="combo" id="combo"></span></div>
+    <div class="hud-l"><button class="icon-btn glass" id="quit" aria-label="Beenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="cap glass"><span class="score" id="score">0</span><span class="combo" id="combo"></span></div></div>
     <div class="hud-r">
       <div class="cap glass ef" id="ef">–</div>
       <button class="icon-btn glass" id="mute" aria-label="Ton an oder aus">
@@ -220,14 +240,17 @@
     </div>
     <div class="r-score"><div><span>Punkte</span><b id="rScore">0</b></div><small id="rBest"></small></div>
     <h3 class="group-h" style="margin-top:22px">Bilanz</h3>
-    <div class="group"><ul class="r-stats" id="rStats"></ul></div>
+    <ul class="r-stats" id="rStats"></ul>
     <div class="r-why" id="rWhy"></div>
     <div class="cardnote r-fact"><h4>Ehrlich gesagt</h4><span id="rFact"></span></div>
     <div class="cardnote r-tip"><h4>Was hilft</h4><span id="rTip"></span></div>
     <div class="r-btns">
       <button class="btn btn-hot" id="again">Nochmal</button>
-      <button class="btn" id="tweak">Zutaten ändern</button>
-      <a class="btn" href="../../">Zur Arcade</a>
+      <div class="acts">
+        <button class="act" id="tweak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Zutaten</button>
+        <button class="act" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M7 11H5v10h14V11h-2"/></svg><span id="shareLbl">Teilen</span></button>
+        <a class="act" href="../../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Arcade</a>
+      </div>
     </div>
   </div>
 </div>
@@ -249,6 +272,32 @@
   });
   document.getElementById('risk').addEventListener('click', e => { HMA.haptic('light'); e.currentTarget.setAttribute('aria-pressed', e.currentTarget.classList.contains('on')); });
   document.getElementById('map').addEventListener('click', () => HMA.haptic('light'));
+  // Schnellstart-Rezepte
+  const PRESETS = {
+    classic: { td: 19, t: 29, cold: 13, shear: 20, u: 0.33, v: 0.5 },
+    monster: { td: 23, t: 32, cold: 18, shear: 30, u: 0.32, v: 0.42 },
+    meh: { td: 11, t: 24, cold: 8, shear: 6, u: 0.6, v: 0.35 }
+  };
+  const segs = document.querySelectorAll('#presets button');
+  segs.forEach(b => b.addEventListener('click', () => {
+    HMA.haptic('light');
+    segs.forEach(x => x.classList.toggle('on', x === b));
+    let pr = PRESETS[b.dataset.preset];
+    if (!pr) { const r = (a, z) => Math.round(a + Math.random() * (z - a)); pr = { td: r(10, 24), t: r(20, 35), cold: r(5, 21), shear: r(3, 34), u: 0.24 + Math.random() * 0.2, v: 0.3 + Math.random() * 0.35 }; }
+    window.__tc.applyPreset(pr);
+  }));
+  document.querySelectorAll('input[type=range]').forEach(el => el.addEventListener('input', e => { if (e.isTrusted) segs.forEach(x => x.classList.remove('on')); }));
+  // Ergebnis teilen
+  const shareBtn = document.getElementById('share');
+  shareBtn.addEventListener('click', async () => {
+    HMA.haptic('light');
+    const title = document.getElementById('rTitle').textContent, pts = document.getElementById('rScore').textContent;
+    const text = `Tornado Creator: ${title} – ${pts} Punkte. Schaffst du mehr?`, url = new URL('../../', location.href).href;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Hot Mess Arcade', text, url });
+      else { await navigator.clipboard.writeText(text + ' ' + url); const l = document.getElementById('shareLbl'); l.textContent = 'Kopiert'; setTimeout(() => l.textContent = 'Teilen', 1600); }
+    } catch (e) {}
+  });
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>{}); }
 })();
 </script>

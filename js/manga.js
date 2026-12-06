@@ -103,7 +103,7 @@ function limbPath(c, a, b, d, r1, r2, r3, dx = 0, dy = 0) {
 }
 function hatchRect(c, x0, y0, x1, y1, sp, ang, col, lw) {
   c.save(); c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
-  const d = Math.hypot(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const d = Math.hypot(x1 - x0, y1 - y0) / 2 + sp, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux;
   for (let k = -d; k < d; k += sp) { c.moveTo(cx - ux * d + vx * k, cy - uy * d + vy * k); c.lineTo(cx + ux * d + vx * k, cy + uy * d + vy * k); }
   c.stroke(); c.restore();
@@ -152,9 +152,10 @@ function drawFigure(c, o) {
   c.scale(u * (o.flip ? -1 : 1), u);
   c.translate(0, -7.5);
   c.lineJoin = 'round'; c.lineCap = 'round';
-  const box = [-8, -14, 8, 9];
-  const limb = (a, b, r1, r2, col) => cel(c, (dx, dy) => capsule(c, [a[0] + dx, a[1] + dy], [b[0] + dx, b[1] + dy], r1, r2), col, L, { box, hatch: detail, off: [-r1 * 0.55, -r1 * 0.3] });
-  const limb3 = (a, b, d, r1, r2, r3, col) => cel(c, (dx, dy) => limbPath(c, a, b, d, r1, r2, r3, dx, dy), col, L, { box, hatch: detail, off: [-r1 * 0.5, -r1 * 0.28] });
+  // Schraffur nur im Umriss des Teils (spart sehr viele Linien)
+  const bb = (pts, r) => [Math.min(...pts.map(p => p[0])) - r, Math.min(...pts.map(p => p[1])) - r, Math.max(...pts.map(p => p[0])) + r, Math.max(...pts.map(p => p[1])) + r];
+  const limb = (a, b, r1, r2, col) => cel(c, (dx, dy) => capsule(c, [a[0] + dx, a[1] + dy], [b[0] + dx, b[1] + dy], r1, r2), col, L, { box: bb([a, b], r1), hatch: detail, off: [-r1 * 0.55, -r1 * 0.3] });
+  const limb3 = (a, b, d, r1, r2, r3, col) => cel(c, (dx, dy) => limbPath(c, a, b, d, r1, r2, r3, dx, dy), col, L, { box: bb([a, b, d], r1), hatch: detail, off: [-r1 * 0.5, -r1 * 0.28] });
   const cuff = (p, col) => { c.beginPath(); c.arc(p[0], p[1], 0.36, 0, 6.283); fillStroke(c, col, INK, L * 0.8); };
   const hand = (s) => {
     const h = q(s + 'Ha'), e = q(s + 'El'), ang = Math.atan2(h[1] - e[1], h[0] - e[0]);
@@ -198,7 +199,7 @@ function drawFigure(c, o) {
     c.quadraticCurveTo(rs[0] + 0.25 + dx, wy - 2.0 + dy, wr + 0.3 + dx, wy + dy); c.lineTo(rh[0] + 0.45 + dx, rh[1] + 0.4 + dy);
     c.quadraticCurveTo((lh[0] + rh[0]) / 2 + dx, rh[1] + 0.75 + dy, lh[0] - 0.45 + dx, lh[1] + 0.4 + dy); c.lineTo(wl - 0.3 + dx, wy + dy);
     c.quadraticCurveTo(ls[0] - 0.25 + dx, wy - 2.0 + dy, ls[0] - 0.45 + dx, ls[1] - 0.15 + dy); c.closePath(); };
-  cel(c, torso, ch.shirt, L, { box, hatch: detail, off: [-0.7, -0.35], hsp: 0.3 });
+  cel(c, torso, ch.shirt, L, { box: bb([ls, rs, lh, rh], 1), hatch: detail, off: [-0.7, -0.35], hsp: 0.3 });
   const nx = J.neck[0], ny = J.neck[1] + 0.35;
   if (detail) {
     // Gürtel mit Schnalle
