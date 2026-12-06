@@ -1,0 +1,34 @@
+/* Hot Mess Arcade – gemeinsamer Manga-Look */
+:root{
+  --paper:#f3ecdf;
+  --paper2:#e9dfcc;
+  --card:#fffaf0;
+  --ink:#141210;
+  --hot:#e8351e;
+  --acid:#ffd23f;
+  --sea:#2f6fd6;
+  --teal:#1fa392;
+  --moss:#3f8f5a;
+  --shadow:4px 4px 0 var(--ink);
+  --display:"Dela Gothic One","Hiragino Sans","Hiragino Kaku Gothic ProN",Impact,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;}
+body{min-height:100dvh;
+  background-image:radial-gradient(rgba(20,18,16,.09) 1px,transparent 1.3px);
+  background-size:6px 6px;}
+a{color:inherit}
+.display{font-family:var(--display);letter-spacing:.02em;font-weight:400}
+.panel{background:var(--card);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:3px}
+.tone{background-image:radial-gradient(var(--ink) 1px,transparent 1.4px);background-size:5px 5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  font:700 16px/1 -apple-system,BlinkMacSystemFont,sans-serif;padding:14px 18px;
+  background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:3px;
+  box-shadow:var(--shadow);text-decoration:none;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn-hot{background:var(--hot);color:#fff;font-family:var(--display);font-weight:400;letter-spacing:.03em}
+.btn-acid{background:var(--acid)}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

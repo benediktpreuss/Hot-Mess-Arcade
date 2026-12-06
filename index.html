@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hot Mess">
+<meta name="theme-color" content="#141210">
+<meta name="description" content="Hot Mess Arcade – Minispiele über Extremwetter im Klimawandel. Brutal ehrlich, ziemlich albern, mit Botschaft.">
+<title>Hot Mess Arcade</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/manga.css">
+<style>
+  .wrap{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+  .hero{position:relative;overflow:hidden;padding:34px 18px 26px;text-align:center;background:var(--ink);color:var(--paper);
+    border:3px solid var(--ink);box-shadow:6px 6px 0 var(--hot);border-radius:3px}
+  .hero::before{content:"";position:absolute;inset:-60%;
+    background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(243,236,223,.16) 0deg 1.2deg,transparent 1.2deg 7deg);
+    animation:spin 60s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero>*{position:relative}
+  .kicker{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+  .hero h1{margin:0;font-size:clamp(44px,14vw,92px);line-height:.92;color:var(--acid);
+    -webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--hot)}
+  .hero h1 span{color:#fff;display:inline-block;transform:rotate(-3deg)}
+  .hero .jp{position:absolute;right:10px;top:8px;font-family:var(--display);font-size:22px;color:var(--hot);writing-mode:vertical-rl;opacity:.9}
+  .sub{margin:14px auto 0;max-width:30em;font-size:15px;line-height:1.45}
+  .intro{margin:22px 4px 10px;font-size:15px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:8px}
+  @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  .card{position:relative;display:block;min-height:150px;padding:16px 16px 14px;text-decoration:none;color:var(--ink);
+    overflow:hidden;transition:transform .12s}
+  .card:nth-child(odd){transform:rotate(-.6deg)}
+  .card:nth-child(even){transform:rotate(.7deg)}
+  .card:active{transform:scale(.98)}
+  .card .sfx{position:absolute;right:-6px;bottom:-14px;font-family:var(--display);font-size:64px;line-height:1;
+    color:transparent;-webkit-text-stroke:1.5px rgba(20,18,16,.22);white-space:nowrap;pointer-events:none}
+  .card .no{font-family:var(--display);font-size:13px;color:var(--hot)}
+  .card h2{margin:4px 0 6px;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05}
+  .card p{margin:0;max-width:85%;font-size:14px;line-height:1.4;position:relative}
+  .badge{position:absolute;top:12px;right:12px;font:800 11px/1 sans-serif;letter-spacing:.08em;padding:6px 8px;border:2px solid var(--ink);border-radius:2px;background:#fff}
+  .card.live{background:var(--acid)}
+  .card.live .badge{background:var(--hot);color:#fff}
+  .card.soon{background-color:var(--card);background-image:radial-gradient(rgba(20,18,16,.13) 1px,transparent 1.4px);background-size:5px 5px}
+  .card.soon h2,.card.soon p{opacity:.75}
+  .best{display:inline-block;margin-top:10px;font:700 12px/1 sans-serif;padding:5px 7px;background:var(--ink);color:var(--acid);border-radius:2px}
+  footer{margin:34px 4px 0;font-size:13px;line-height:1.55;opacity:.85}
+  footer b{font-family:var(--display);font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="jp">あつい！</span>
+    <p class="kicker">Extremwetter-Minispiele</p>
+    <h1 class="display">HOT MESS<br><span>ARCADE</span></h1>
+    <p class="sub">Die Welt brennt. Du lachst. Dann denkst du kurz nach.</p>
+  </header>
+
+  <p class="intro">Sieben kleine Katastrophen, alle frei erfunden, aber mit echter Physik dahinter. Niemand stirbt, es gibt nur ruinierte Frisuren. Nach jeder Runde gibt's einen ehrlichen Fakt und einen Tipp, was wirklich hilft.</p>
+
+  <main class="grid">
+    <a class="card panel live" href="games/tornado/">
+      <span class="badge">SPIELEN</span>
+      <span class="no">#01</span>
+      <h2>Tornado Creator</h2>
+      <p>Mische Golf-Feuchte, Höhenkälte und Jetstream. Tippe auf die Karte und schau zu, was die Physik daraus macht.</p>
+      <span class="best hidden" id="best-tornado"></span>
+      <span class="sfx">ゴゴゴゴ</span>
+    </a>
+    <div class="card panel soon">
+      <span class="badge">BALD</span>
+      <span class="no">#02</span>
+      <h2>Hitzeturm-Escape</h2>
+      <p>42 °C, Stromausfall, die Aufzüge streiken. Treppenhaus runter, bevor der Kühlschrank schmilzt.</p>
+      <span class="sfx">ジリジリ</span>
+    </div>
+    <div class="card panel soon">
+      <span class="badge">BALD</span>
+      <span class="no">#03</span>
+      <h2>Tsunami Wave Rider</h2>
+      <p>Eine Küstenstadt, ein Surfbrett, eine sehr große Welle. Surf zur Anhöhe, nicht zum Strand.</p>
+      <span class="sfx">ザバーン</span>
+    </div>
+    <div class="card panel soon">
+      <span class="badge">BALD</span>
+      <span class="no">#04</span>
+      <h2>Flut im Tal</h2>
+      <p>Helikopter-Perspektive über einem engen Mittelgebirgstal. Nach dem Starkregen kommt das Wasser schneller, als irgendwer dachte.</p>
+      <span class="sfx">ドドドド</span>
+    </div>
+    <div class="card panel soon">
+      <span class="badge">BALD</span>
+      <span class="no">#05</span>
+      <h2>Hangrutsch-Escape</h2>
+      <p>Monsun im Hochgebirge. Der Hang ist satt und der Bergpfad wird zur Rutsche.</p>
+      <span class="sfx">ズズズズ</span>
+    </div>
+    <div class="card panel soon">
+      <span class="badge">BALD</span>
+      <span class="no">#06</span>
+      <h2>Lawinen-Escape</h2>
+      <p>Erst Regen auf Schnee, dann Frost. Ski an und weg hier.</p>
+      <span class="sfx">ゴロゴロ</span>
+    </div>
+    <div class="card panel soon">
+      <span class="badge">BALD</span>
+      <span class="no">#07</span>
+      <h2>Super Extreme Space Jump</h2>
+      <p>Skydiving gone wild. Fallschirm optional, Slapstick garantiert. Niemand wird verletzt, nur das Ego.</p>
+      <span class="sfx">ヒューン</span>
+    </div>
+  </main>
+
+  <footer>
+    <b>Kleingedrucktes:</b> Alle Orte und Figuren sind erfunden. Der Klimawandel leider nicht.<br>
+    Bei echtem Unwetter helfen die WarnWetter-App (vom DWD, dem Deutschen Wetterdienst) und die Warn-App NINA.
+  </footer>
+</div>
+<script>
+  try{
+    const b = JSON.parse(localStorage.getItem('hma.tornado.best')||'0');
+    if(b>0){const el=document.getElementById('best-tornado'); el.textContent='Rekord: '+b.toLocaleString('de-DE')+' Punkte'; el.classList.remove('hidden');}
+  }catch(e){}
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
